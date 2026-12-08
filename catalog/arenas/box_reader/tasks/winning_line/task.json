@@ -1,0 +1,53 @@
+{
+  "id": "winning_line",
+  "name": "Выигрышная линия",
+  "schema_version": 1,
+  "arena": "box_reader",
+  "robots": [
+    "boba",
+    "buba"
+  ],
+  "requires": {
+    "sensors": [
+      "line.left",
+      "line.right",
+      "orientation.yaw",
+      "time",
+      "encoder.left",
+      "encoder.right"
+    ],
+    "actions": [
+      "drive",
+      "display"
+    ]
+  },
+  "runner": "scene_v1",
+  "duration_s": 36,
+  "start": {
+    "x": -0.96,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "example_program": "solutions/winning_line.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "id": "finish",
+        "type": "answer_bay",
+        "even": "finish_even",
+        "odd": "finish_odd"
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.05
+      },
+      {
+        "type": "box_answer"
+      }
+    ]
+  },
+  "field_rule": "board_move",
+  "description": "Первые девять битов задают клетки доски по строкам от 1 до 9. Единица обозначает исходную фигуру. Выберите выигрышную прямую для перенесённой фигуры и ещё двух таких же. Оставьте исходную клетку свободной для другой фигуры. Выведите три номера по возрастанию.",
+  "drive_model": "rigid"
+}

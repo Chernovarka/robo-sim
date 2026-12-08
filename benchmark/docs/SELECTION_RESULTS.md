@@ -1,6 +1,6 @@
 # RoboSim: отчёт об отборочном бенчмарке
 
-Исходные измерения: `data/selection/main.jsonl`.
+Исходные измерения сохранены в [main.jsonl](../../data/selection/main.jsonl).
 
 ## Протокол
 

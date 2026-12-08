@@ -1,0 +1,53 @@
+{
+  "id": "cyclic_shift",
+  "name": "Циклический сдвиг",
+  "schema_version": 1,
+  "arena": "box_reader",
+  "robots": [
+    "boba",
+    "buba"
+  ],
+  "requires": {
+    "sensors": [
+      "line.left",
+      "line.right",
+      "orientation.yaw",
+      "time",
+      "encoder.left",
+      "encoder.right"
+    ],
+    "actions": [
+      "drive",
+      "display"
+    ]
+  },
+  "runner": "scene_v1",
+  "duration_s": 36,
+  "start": {
+    "x": -0.96,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "example_program": "solutions/cyclic_shift.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "id": "finish",
+        "type": "answer_bay",
+        "even": "finish_even",
+        "odd": "finish_odd"
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.05
+      },
+      {
+        "type": "box_answer"
+      }
+    ]
+  },
+  "field_rule": "shift",
+  "description": "Пять пар битов задают горизонтали кубиков по столбцам слева направо. На горизонтали 0 стоит башня. Сдвиньте остальные номера вверх по кругу 0–3 на номер столбца башни. Нумерация столбцов начинается с нуля. Выведите пять символов, обозначив убранную башню дефисом.",
+  "drive_model": "rigid"
+}

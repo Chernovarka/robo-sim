@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "id": "buba",
+  "name": "BUBA",
+  "urdf": "src/robo_sim/robots/models/buba.urdf",
+  "sensors": {
+    "time": "time_s",
+    "encoder.left": "left_encoder_ticks",
+    "encoder.right": "right_encoder_ticks",
+    "wheel.left_speed": "left_wheel_rad_s",
+    "wheel.right_speed": "right_wheel_rad_s",
+    "distance.front": "ultrasonic_m",
+    "distance.near": "infrared_m",
+    "line.left": "line_left",
+    "line.right": "line_right",
+    "servo.angle": "servo_rad",
+    "orientation.yaw": "yaw_rad",
+    "orientation.turn_rate": "yaw_rate_rad_s"
+  },
+  "actions": {
+    "drive": {
+      "kind": "differential",
+      "wheel_radius_m": 0.0314,
+      "wheel_track_m": 0.172,
+      "max_wheel_rad_s": 10
+    },
+    "servo": {
+      "kind": "angle",
+      "min_rad": -0.75,
+      "max_rad": 0.14
+    },
+    "display": {
+      "kind": "text",
+      "max_characters": 32
+    },
+    "leds": {
+      "kind": "three_bools"
+    }
+  },
+  "backends": [
+    "pybullet",
+    "mujoco"
+  ],
+  "runner": "robot_runtime_v1",
+  "components": [
+    "differential_drive",
+    "display",
+    "infrared",
+    "line_pair",
+    "orientation",
+    "servo",
+    "ultrasonic",
+    "wheel_encoders",
+    "leds"
+  ],
+  "start_height_m": 0.052,
+  "wheel_motor_max_force": 2.0,
+  "description": "Компактное шасси с двумя ведущими колёсами Ø62,8 мм, тремя скользящими опорами и сменным сервоприводным хватом.",
+  "footprint_m": [
+    0.21,
+    0.21
+  ],
+  "attachment_footprint_m": [
+    0.157,
+    0.009,
+    0.121,
+    0.136
+  ]
+}

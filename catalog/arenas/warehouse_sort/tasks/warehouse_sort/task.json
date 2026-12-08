@@ -1,0 +1,53 @@
+{
+  "id": "warehouse_sort",
+  "schema_version": 1,
+  "name": "Склад с двойными башнями",
+  "arena": "warehouse_sort",
+  "robots": [
+    "buba"
+  ],
+  "requires": {
+    "sensors": [
+      "time",
+      "encoder.left",
+      "encoder.right",
+      "orientation.yaw",
+      "distance.near",
+      "distance.front"
+    ],
+    "actions": [
+      "drive",
+      "servo",
+      "leds"
+    ]
+  },
+  "runner": "warehouse_v1",
+  "duration_s": 180,
+  "start": {
+    "x": -1.0,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "objects": {
+    "single": 4,
+    "double": 3,
+    "triple": 0,
+    "seed": 42,
+    "cube_size_m": 0.04
+  },
+  "grading": {
+    "type": "warehouse_v1",
+    "scores": {
+      "start": 2,
+      "control_each": 1,
+      "push_each": 2,
+      "towers": 5,
+      "finish": 4
+    }
+  },
+  "reference_programs": {
+    "buba": "solutions/warehouse_sort_buba.py"
+  },
+  "description": "Обойдите десять клеток с остановкой минимум на секунду у каждой. Покажите, что обнаружили, вытолкните четыре одиночных кубика и сохраните три двойные башни. На финише покажите нечётность сумм номеров пустых клеток, клеток с одиночными кубиками и клеток с башнями.",
+  "drive_model": "rigid"
+}

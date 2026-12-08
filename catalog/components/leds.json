@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "id": "leds",
+  "name": "Three software-controlled signal LEDs",
+  "type": "actuator",
+  "interface": "leds"
+}

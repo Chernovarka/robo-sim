@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "transfer_zones",
+  "name": "От старта через розовую зону",
+  "arena": "transfer_training",
+  "robots": [
+    "boba",
+    "buba"
+  ],
+  "requires": {
+    "sensors": [
+      "time",
+      "line.left",
+      "line.right",
+      "encoder.left",
+      "encoder.right"
+    ],
+    "actions": [
+      "drive",
+      "display"
+    ]
+  },
+  "runner": "scene_v1",
+  "duration_s": 40.0,
+  "start": {
+    "x": -1.65,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "example_program": "solutions/transfer_zones.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "id": "start",
+        "type": "start_in_zone",
+        "zone": "start_yellow"
+      },
+      {
+        "id": "crossing",
+        "type": "zone_sequence",
+        "zones": [
+          "start_yellow",
+          "middle_pink",
+          "finish_yellow"
+        ]
+      },
+      {
+        "id": "marker",
+        "type": "line_observed",
+        "line": "finish_marker"
+      },
+      {
+        "id": "finish",
+        "type": "finish_in_zone",
+        "zone": "finish_yellow"
+      },
+      {
+        "id": "stopped",
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.07
+      }
+    ]
+  },
+  "description": "Стартуйте в жёлтой зоне, проедьте через розовую зону и въедьте в жёлтую зону финиша. По пути обнаружьте финишную полосу датчиком линии. Остановитесь внутри финишной зоны.",
+  "drive_model": "rigid"
+}

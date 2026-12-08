@@ -13,8 +13,6 @@ build/
 venv/
 ENV/
 
-# uv
-uv.lock
 
 # IDE
 .idea/
@@ -34,3 +32,17 @@ data/
 results_*.txt
 *.pyc
 benchmark/worlds/
+
+# Локальные инструкции и настройки
+AGENTS.md
+.agents/
+.codex/
+.aws/
+docs/CODEX_*.md
+MUJOCO_LOG.TXT
+
+# Локальные материалы и проверочные инструменты
+/materials/
+/.local/
+/.pytest_cache/
+.ruff_cache/

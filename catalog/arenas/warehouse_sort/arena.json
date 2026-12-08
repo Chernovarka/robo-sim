@@ -1,0 +1,702 @@
+{
+  "id": "warehouse_sort",
+  "name": "Склад с двойными башнями",
+  "schema_version": 1,
+  "runner": "scene_v1",
+  "size_m": [
+    2.4,
+    1.5
+  ],
+  "floor_color": [
+    0.965,
+    0.965,
+    0.955,
+    1
+  ],
+  "walls": {
+    "height_m": 0.055,
+    "thickness_m": 0.025,
+    "color": [
+      0.6,
+      0.62,
+      0.64,
+      1
+    ]
+  },
+  "zones": [
+    {
+      "id": "start",
+      "shape": "rectangle",
+      "center_m": [
+        -1.0,
+        0
+      ],
+      "size_m": [
+        0.3,
+        0.3
+      ],
+      "color": [
+        1.0,
+        0.85,
+        0.32,
+        0.35
+      ],
+      "label": "СТАРТ"
+    },
+    {
+      "id": "finish",
+      "shape": "rectangle",
+      "center_m": [
+        1.0,
+        0
+      ],
+      "size_m": [
+        0.3,
+        0.3
+      ],
+      "color": [
+        1.0,
+        0.85,
+        0.32,
+        0.35
+      ],
+      "label": "КОНТРОЛЬ"
+    },
+    {
+      "id": "control_0",
+      "shape": "rectangle",
+      "center_m": [
+        -0.6,
+        0.455
+      ],
+      "size_m": [
+        0.3,
+        0.3
+      ],
+      "color": [
+        1.0,
+        0.85,
+        0.32,
+        0.35
+      ],
+      "label": "Контроль 0"
+    },
+    {
+      "id": "cell_0",
+      "shape": "rectangle",
+      "center_m": [
+        -0.6,
+        0.62
+      ],
+      "size_m": [
+        0.1,
+        0.1
+      ],
+      "color": [
+        0.95,
+        0.23,
+        0.24,
+        0.22
+      ],
+      "label": "0"
+    },
+    {
+      "id": "control_1",
+      "shape": "rectangle",
+      "center_m": [
+        -0.3,
+        0.455
+      ],
+      "size_m": [
+        0.3,
+        0.3
+      ],
+      "color": [
+        1.0,
+        0.85,
+        0.32,
+        0.35
+      ],
+      "label": "Контроль 1"
+    },
+    {
+      "id": "cell_1",
+      "shape": "rectangle",
+      "center_m": [
+        -0.3,
+        0.62
+      ],
+      "size_m": [
+        0.1,
+        0.1
+      ],
+      "color": [
+        0.95,
+        0.23,
+        0.24,
+        0.22
+      ],
+      "label": "1"
+    },
+    {
+      "id": "control_2",
+      "shape": "rectangle",
+      "center_m": [
+        0,
+        0.455
+      ],
+      "size_m": [
+        0.3,
+        0.3
+      ],
+      "color": [
+        1.0,
+        0.85,
+        0.32,
+        0.35
+      ],
+      "label": "Контроль 2"
+    },
+    {
+      "id": "cell_2",
+      "shape": "rectangle",
+      "center_m": [
+        0,
+        0.62
+      ],
+      "size_m": [
+        0.1,
+        0.1
+      ],
+      "color": [
+        0.95,
+        0.23,
+        0.24,
+        0.22
+      ],
+      "label": "2"
+    },
+    {
+      "id": "control_3",
+      "shape": "rectangle",
+      "center_m": [
+        0.3,
+        0.455
+      ],
+      "size_m": [
+        0.3,
+        0.3
+      ],
+      "color": [
+        1.0,
+        0.85,
+        0.32,
+        0.35
+      ],
+      "label": "Контроль 3"
+    },
+    {
+      "id": "cell_3",
+      "shape": "rectangle",
+      "center_m": [
+        0.3,
+        0.62
+      ],
+      "size_m": [
+        0.1,
+        0.1
+      ],
+      "color": [
+        0.95,
+        0.23,
+        0.24,
+        0.22
+      ],
+      "label": "3"
+    },
+    {
+      "id": "control_4",
+      "shape": "rectangle",
+      "center_m": [
+        0.6,
+        0.455
+      ],
+      "size_m": [
+        0.3,
+        0.3
+      ],
+      "color": [
+        1.0,
+        0.85,
+        0.32,
+        0.35
+      ],
+      "label": "Контроль 4"
+    },
+    {
+      "id": "cell_4",
+      "shape": "rectangle",
+      "center_m": [
+        0.6,
+        0.62
+      ],
+      "size_m": [
+        0.1,
+        0.1
+      ],
+      "color": [
+        0.95,
+        0.23,
+        0.24,
+        0.22
+      ],
+      "label": "4"
+    },
+    {
+      "id": "control_5",
+      "shape": "rectangle",
+      "center_m": [
+        -0.6,
+        -0.455
+      ],
+      "size_m": [
+        0.3,
+        0.3
+      ],
+      "color": [
+        1.0,
+        0.85,
+        0.32,
+        0.35
+      ],
+      "label": "Контроль 5"
+    },
+    {
+      "id": "cell_5",
+      "shape": "rectangle",
+      "center_m": [
+        -0.6,
+        -0.62
+      ],
+      "size_m": [
+        0.1,
+        0.1
+      ],
+      "color": [
+        0.95,
+        0.23,
+        0.24,
+        0.22
+      ],
+      "label": "5"
+    },
+    {
+      "id": "control_6",
+      "shape": "rectangle",
+      "center_m": [
+        -0.3,
+        -0.455
+      ],
+      "size_m": [
+        0.3,
+        0.3
+      ],
+      "color": [
+        1.0,
+        0.85,
+        0.32,
+        0.35
+      ],
+      "label": "Контроль 6"
+    },
+    {
+      "id": "cell_6",
+      "shape": "rectangle",
+      "center_m": [
+        -0.3,
+        -0.62
+      ],
+      "size_m": [
+        0.1,
+        0.1
+      ],
+      "color": [
+        0.95,
+        0.23,
+        0.24,
+        0.22
+      ],
+      "label": "6"
+    },
+    {
+      "id": "control_7",
+      "shape": "rectangle",
+      "center_m": [
+        0,
+        -0.455
+      ],
+      "size_m": [
+        0.3,
+        0.3
+      ],
+      "color": [
+        1.0,
+        0.85,
+        0.32,
+        0.35
+      ],
+      "label": "Контроль 7"
+    },
+    {
+      "id": "cell_7",
+      "shape": "rectangle",
+      "center_m": [
+        0,
+        -0.62
+      ],
+      "size_m": [
+        0.1,
+        0.1
+      ],
+      "color": [
+        0.95,
+        0.23,
+        0.24,
+        0.22
+      ],
+      "label": "7"
+    },
+    {
+      "id": "control_8",
+      "shape": "rectangle",
+      "center_m": [
+        0.3,
+        -0.455
+      ],
+      "size_m": [
+        0.3,
+        0.3
+      ],
+      "color": [
+        1.0,
+        0.85,
+        0.32,
+        0.35
+      ],
+      "label": "Контроль 8"
+    },
+    {
+      "id": "cell_8",
+      "shape": "rectangle",
+      "center_m": [
+        0.3,
+        -0.62
+      ],
+      "size_m": [
+        0.1,
+        0.1
+      ],
+      "color": [
+        0.95,
+        0.23,
+        0.24,
+        0.22
+      ],
+      "label": "8"
+    },
+    {
+      "id": "control_9",
+      "shape": "rectangle",
+      "center_m": [
+        0.6,
+        -0.455
+      ],
+      "size_m": [
+        0.3,
+        0.3
+      ],
+      "color": [
+        1.0,
+        0.85,
+        0.32,
+        0.35
+      ],
+      "label": "Контроль 9"
+    },
+    {
+      "id": "cell_9",
+      "shape": "rectangle",
+      "center_m": [
+        0.6,
+        -0.62
+      ],
+      "size_m": [
+        0.1,
+        0.1
+      ],
+      "color": [
+        0.95,
+        0.23,
+        0.24,
+        0.22
+      ],
+      "label": "9"
+    }
+  ],
+  "lines": [
+    {
+      "id": "middle",
+      "points_m": [
+        [
+          -1.15,
+          0
+        ],
+        [
+          1.15,
+          0
+        ]
+      ],
+      "width_m": 0.03,
+      "color": [
+        0.045,
+        0.05,
+        0.053,
+        1
+      ],
+      "sensed": true
+    },
+    {
+      "id": "top_line",
+      "points_m": [
+        [
+          -0.75,
+          0.46
+        ],
+        [
+          0.75,
+          0.46
+        ]
+      ],
+      "width_m": 0.03,
+      "color": [
+        0.045,
+        0.05,
+        0.053,
+        1
+      ],
+      "sensed": true
+    },
+    {
+      "id": "bottom_line",
+      "points_m": [
+        [
+          -0.75,
+          -0.46
+        ],
+        [
+          0.75,
+          -0.46
+        ]
+      ],
+      "width_m": 0.03,
+      "color": [
+        0.045,
+        0.05,
+        0.053,
+        1
+      ],
+      "sensed": true
+    },
+    {
+      "id": "column_0",
+      "points_m": [
+        [
+          -0.6,
+          -0.61
+        ],
+        [
+          -0.6,
+          0.61
+        ]
+      ],
+      "width_m": 0.03,
+      "color": [
+        0.045,
+        0.05,
+        0.053,
+        1
+      ],
+      "sensed": true
+    },
+    {
+      "id": "column_1",
+      "points_m": [
+        [
+          -0.3,
+          -0.61
+        ],
+        [
+          -0.3,
+          0.61
+        ]
+      ],
+      "width_m": 0.03,
+      "color": [
+        0.045,
+        0.05,
+        0.053,
+        1
+      ],
+      "sensed": true
+    },
+    {
+      "id": "column_2",
+      "points_m": [
+        [
+          0,
+          -0.61
+        ],
+        [
+          0,
+          0.61
+        ]
+      ],
+      "width_m": 0.03,
+      "color": [
+        0.045,
+        0.05,
+        0.053,
+        1
+      ],
+      "sensed": true
+    },
+    {
+      "id": "column_3",
+      "points_m": [
+        [
+          0.3,
+          -0.61
+        ],
+        [
+          0.3,
+          0.61
+        ]
+      ],
+      "width_m": 0.03,
+      "color": [
+        0.045,
+        0.05,
+        0.053,
+        1
+      ],
+      "sensed": true
+    },
+    {
+      "id": "column_4",
+      "points_m": [
+        [
+          0.6,
+          -0.61
+        ],
+        [
+          0.6,
+          0.61
+        ]
+      ],
+      "width_m": 0.03,
+      "color": [
+        0.045,
+        0.05,
+        0.053,
+        1
+      ],
+      "sensed": true
+    },
+    {
+      "id": "start_branch",
+      "points_m": [
+        [
+          -1.0,
+          0
+        ],
+        [
+          -1.0,
+          -0.29
+        ]
+      ],
+      "width_m": 0.03,
+      "color": [
+        0.045,
+        0.05,
+        0.053,
+        1
+      ],
+      "sensed": true
+    },
+    {
+      "id": "start_cross",
+      "points_m": [
+        [
+          -1.14,
+          0
+        ],
+        [
+          -0.84,
+          0
+        ]
+      ],
+      "width_m": 0.03,
+      "color": [
+        0.045,
+        0.05,
+        0.053,
+        1
+      ],
+      "sensed": true
+    },
+    {
+      "id": "finish_branch",
+      "points_m": [
+        [
+          1.0,
+          0
+        ],
+        [
+          1.0,
+          0.29
+        ]
+      ],
+      "width_m": 0.03,
+      "color": [
+        0.045,
+        0.05,
+        0.053,
+        1
+      ],
+      "sensed": true
+    },
+    {
+      "id": "finish_cross",
+      "points_m": [
+        [
+          0.86,
+          0
+        ],
+        [
+          1.14,
+          0
+        ]
+      ],
+      "width_m": 0.03,
+      "color": [
+        0.045,
+        0.05,
+        0.053,
+        1
+      ],
+      "sensed": true
+    }
+  ],
+  "obstacles": [],
+  "hide_line_names": true
+}

@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "id": "tower_move_field",
+  "name": "Башня на синем квадрате",
+  "runner": "scene_v1",
+  "size_m": [
+    2,
+    1
+  ],
+  "floor_color": [
+    0.87,
+    0.88,
+    0.9,
+    1.0
+  ],
+  "walls": {
+    "height_m": 0.18,
+    "thickness_m": 0.06,
+    "color": [
+      0.38,
+      0.4,
+      0.45,
+      1.0
+    ]
+  },
+  "zones": [
+    {
+      "id": "origin",
+      "label": "Башня",
+      "shape": "rectangle",
+      "center_m": [
+        0,
+        0
+      ],
+      "size_m": [
+        0.18,
+        0.2
+      ],
+      "color": [
+        0.2,
+        0.55,
+        0.84,
+        1
+      ]
+    },
+    {
+      "id": "target",
+      "label": "Соседняя клетка",
+      "shape": "rectangle",
+      "center_m": [
+        0.23,
+        0
+      ],
+      "size_m": [
+        0.18,
+        0.2
+      ],
+      "color": [
+        0.2,
+        0.55,
+        0.84,
+        1
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "stop",
+      "start_m": [
+        0.085,
+        -0.17
+      ],
+      "end_m": [
+        0.085,
+        0.17
+      ],
+      "width_m": 0.014,
+      "color": [
+        0.1,
+        0.1,
+        0.1,
+        1
+      ]
+    }
+  ],
+  "obstacles": []
+}

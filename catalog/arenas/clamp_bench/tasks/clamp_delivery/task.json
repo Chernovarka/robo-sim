@@ -1,0 +1,58 @@
+{
+  "id": "clamp_delivery",
+  "name": "Захват и доставка одного кубика",
+  "schema_version": 1,
+  "arena": "clamp_bench",
+  "runner": "scene_v1",
+  "robots": [
+    "buba"
+  ],
+  "equipment": "side_clamp",
+  "drive_model": "rigid",
+  "requires": {
+    "sensors": [
+      "time",
+      "orientation.yaw",
+      "line.left",
+      "line.right"
+    ],
+    "actions": [
+      "drive",
+      "servo",
+      "clamp"
+    ]
+  },
+  "start": {
+    "x": -0.42,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "duration_s": 17,
+  "cargo": [
+    {
+      "id": "cube",
+      "kind": "cube",
+      "center_m": [
+        0,
+        0
+      ],
+      "size_m": 0.04
+    }
+  ],
+  "example_program": "solutions/clamp_delivery.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "type": "carry_cube",
+        "cargo": "cube",
+        "zone": "target"
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.03
+      }
+    ]
+  },
+  "description": "Возьмите губками кубик 40 мм. Поднимите его минимум на 10 мм от пола и перевезите минимум на 20 см. Опустите в зелёный квадрат, откройте губки и отъедьте."
+}

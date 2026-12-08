@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "line_stop",
+  "name": "Остановка у чёрной полосы",
+  "arena": "line_stop_training",
+  "robots": [
+    "boba",
+    "buba"
+  ],
+  "requires": {
+    "sensors": [
+      "line.left",
+      "line.right"
+    ],
+    "actions": [
+      "drive"
+    ]
+  },
+  "runner": "scene_v1",
+  "duration_s": 25.0,
+  "start": {
+    "x": -1.6,
+    "y": 0.0,
+    "yaw_rad": 0.0
+  },
+  "example_program": "solutions/line_stop_program.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "id": "correct_start",
+        "type": "start_in_zone",
+        "zone": "start_yellow"
+      },
+      {
+        "id": "line_found",
+        "type": "line_observed",
+        "line": "stop_line"
+      },
+      {
+        "id": "position",
+        "type": "robot_near_line",
+        "line": "stop_line",
+        "max_distance_m": 0.35
+      },
+      {
+        "id": "stopped",
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.06
+      },
+      {
+        "id": "moved",
+        "type": "distance_traveled",
+        "min_distance_m": 0.5
+      }
+    ]
+  },
+  "description": "Выехав из жёлтой зоны, проедьте не меньше полуметра. Найдите чёрную полосу датчиком линии и остановитесь возле неё.",
+  "drive_model": "rigid"
+}

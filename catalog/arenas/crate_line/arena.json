@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "id": "crate_line",
+  "name": "Разгрузка у отметки 50",
+  "runner": "scene_v1",
+  "size_m": [
+    2.4,
+    1.25
+  ],
+  "floor_color": [
+    0.87,
+    0.88,
+    0.9,
+    1.0
+  ],
+  "walls": {
+    "height_m": 0.18,
+    "thickness_m": 0.06,
+    "color": [
+      0.38,
+      0.4,
+      0.45,
+      1.0
+    ]
+  },
+  "zones": [
+    {
+      "id": "target",
+      "label": "Отметка 50",
+      "shape": "rectangle",
+      "center_m": [
+        0.57,
+        0
+      ],
+      "size_m": [
+        0.2,
+        0.19
+      ],
+      "color": [
+        0.27,
+        0.52,
+        0.78,
+        1
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "mark_50",
+      "start_m": [
+        0.395,
+        -0.19
+      ],
+      "end_m": [
+        0.395,
+        0.19
+      ],
+      "color": [
+        0.1,
+        0.1,
+        0.1,
+        1
+      ],
+      "width_m": 0.012
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "platform",
+      "shape": "box",
+      "center_m": [
+        0.57,
+        0
+      ],
+      "size_m": [
+        0.12,
+        0.062,
+        0.045
+      ],
+      "color": [
+        0.55,
+        0.39,
+        0.23,
+        1
+      ]
+    }
+  ]
+}

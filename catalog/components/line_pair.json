@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "id": "line_pair",
+  "name": "Два датчика линии",
+  "kind": "sensor",
+  "family": "line"
+}

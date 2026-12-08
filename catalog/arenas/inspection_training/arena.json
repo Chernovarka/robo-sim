@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "runner": "scene_v1",
+  "size_m": [
+    3,
+    2.1
+  ],
+  "floor_color": [
+    0.88,
+    0.88,
+    0.87,
+    1
+  ],
+  "walls": {
+    "height_m": 0.18,
+    "thickness_m": 0.06,
+    "color": [
+      0.4,
+      0.42,
+      0.45,
+      1
+    ]
+  },
+  "obstacles": [
+    {
+      "id": "barrier",
+      "shape": "box",
+      "center_m": [
+        0.06,
+        -0.13
+      ],
+      "size_m": [
+        0.49,
+        0.75,
+        0.23
+      ],
+      "color": [
+        0.3,
+        0.37,
+        0.47,
+        1
+      ]
+    }
+  ],
+  "id": "inspection_training",
+  "name": "Маршрут вокруг ограждения",
+  "zones": [
+    {
+      "id": "start",
+      "shape": "rectangle",
+      "center_m": [
+        -1.15,
+        -0.65
+      ],
+      "size_m": [
+        0.35,
+        0.3
+      ],
+      "color": [
+        0.94,
+        0.78,
+        0.25,
+        1
+      ]
+    },
+    {
+      "id": "checkpoint_0",
+      "shape": "rectangle",
+      "center_m": [
+        -0.61,
+        -0.65
+      ],
+      "size_m": [
+        0.35,
+        0.3
+      ],
+      "color": [
+        0.29,
+        0.65,
+        0.74,
+        1
+      ]
+    },
+    {
+      "id": "checkpoint_1",
+      "shape": "rectangle",
+      "center_m": [
+        -0.61,
+        0.49
+      ],
+      "size_m": [
+        0.35,
+        0.3
+      ],
+      "color": [
+        0.29,
+        0.65,
+        0.74,
+        1
+      ]
+    },
+    {
+      "id": "checkpoint_2",
+      "shape": "rectangle",
+      "center_m": [
+        0.83,
+        0.49
+      ],
+      "size_m": [
+        0.35,
+        0.3
+      ],
+      "color": [
+        0.29,
+        0.65,
+        0.74,
+        1
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "marker_0",
+      "start_m": [
+        -0.52,
+        -0.8
+      ],
+      "end_m": [
+        -0.52,
+        -0.5
+      ],
+      "width_m": 0.03,
+      "color": [
+        0.05,
+        0.05,
+        0.05,
+        1
+      ],
+      "sensed": true
+    },
+    {
+      "id": "marker_1",
+      "start_m": [
+        -0.79,
+        0.58
+      ],
+      "end_m": [
+        -0.43,
+        0.58
+      ],
+      "width_m": 0.03,
+      "color": [
+        0.05,
+        0.05,
+        0.05,
+        1
+      ],
+      "sensed": true
+    },
+    {
+      "id": "marker_2",
+      "start_m": [
+        0.92,
+        0.34
+      ],
+      "end_m": [
+        0.92,
+        0.64
+      ],
+      "width_m": 0.03,
+      "color": [
+        0.05,
+        0.05,
+        0.05,
+        1
+      ],
+      "sensed": true
+    }
+  ]
+}

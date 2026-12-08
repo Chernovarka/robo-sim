@@ -1,0 +1,53 @@
+{
+  "id": "adjacent_positions",
+  "name": "Три соседние позиции",
+  "schema_version": 1,
+  "arena": "box_reader",
+  "robots": [
+    "boba",
+    "buba"
+  ],
+  "requires": {
+    "sensors": [
+      "line.left",
+      "line.right",
+      "orientation.yaw",
+      "time",
+      "encoder.left",
+      "encoder.right"
+    ],
+    "actions": [
+      "drive",
+      "display"
+    ]
+  },
+  "runner": "scene_v1",
+  "duration_s": 36,
+  "start": {
+    "x": -0.96,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "example_program": "solutions/adjacent_positions.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "id": "finish",
+        "type": "answer_bay",
+        "even": "finish_even",
+        "odd": "finish_odd"
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.05
+      },
+      {
+        "type": "box_answer"
+      }
+    ]
+  },
+  "field_rule": "neighbors",
+  "description": "Первые семь битов задают занятые места по кругу слева, свободные места соответствуют кубикам справа. Выберите три соседних места, которые позволяют сохранить больше всего левых кубиков на месте. Напечатайте их номера от 1 до 7 по возрастанию. При равенстве подходят все лучшие варианты.",
+  "drive_model": "rigid"
+}

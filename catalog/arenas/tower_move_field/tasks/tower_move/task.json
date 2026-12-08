@@ -1,0 +1,65 @@
+{
+  "id": "tower_move",
+  "name": "Сдвиньте башню целиком",
+  "schema_version": 1,
+  "arena": "tower_move_field",
+  "runner": "scene_v1",
+  "robots": [
+    "buba"
+  ],
+  "drive_model": "rigid",
+  "requires": {
+    "sensors": [
+      "line.left",
+      "line.right",
+      "orientation.yaw"
+    ],
+    "actions": [
+      "drive",
+      "servo"
+    ]
+  },
+  "duration_s": 18,
+  "start": {
+    "x": -0.48,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "example_program": "solutions/tower_move.py",
+  "cargo": [
+    {
+      "id": "base",
+      "kind": "cube",
+      "center_m": [
+        0,
+        0,
+        0.02
+      ],
+      "size_m": 0.04
+    },
+    {
+      "id": "top",
+      "kind": "cube",
+      "center_m": [
+        0,
+        0,
+        0.06
+      ],
+      "size_m": 0.04
+    }
+  ],
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "type": "tower_state",
+        "action": "push"
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.03
+      }
+    ]
+  },
+  "description": "Сдвиньте башню из двух кубиков в соседний квадрат. Нижний кубик должен поместиться в квадрате целиком, верхний остаться на нижнем. Остановитесь."
+}

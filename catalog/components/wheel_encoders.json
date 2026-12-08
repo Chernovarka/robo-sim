@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "id": "wheel_encoders",
+  "name": "Энкодеры ведущих колёс",
+  "kind": "sensor",
+  "family": "encoder"
+}

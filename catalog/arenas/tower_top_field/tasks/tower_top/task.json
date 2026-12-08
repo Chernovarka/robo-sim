@@ -1,0 +1,65 @@
+{
+  "id": "tower_top",
+  "name": "Сбейте верхний кубик",
+  "schema_version": 1,
+  "arena": "tower_top_field",
+  "runner": "scene_v1",
+  "robots": [
+    "buba"
+  ],
+  "drive_model": "rigid",
+  "requires": {
+    "sensors": [
+      "line.left",
+      "line.right",
+      "orientation.yaw"
+    ],
+    "actions": [
+      "drive",
+      "servo"
+    ]
+  },
+  "duration_s": 18,
+  "start": {
+    "x": -0.48,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "example_program": "solutions/tower_top.py",
+  "cargo": [
+    {
+      "id": "base",
+      "kind": "cube",
+      "center_m": [
+        0,
+        0,
+        0.02
+      ],
+      "size_m": 0.04
+    },
+    {
+      "id": "top",
+      "kind": "cube",
+      "center_m": [
+        0,
+        0,
+        0.06
+      ],
+      "size_m": 0.04
+    }
+  ],
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "type": "tower_state",
+        "action": "knock"
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.03
+      }
+    ]
+  },
+  "description": "Сбейте верхний кубик с башни. Основание должно остаться целиком в исходном квадрате, верхний кубик — лежать рядом на полу. Остановитесь."
+}

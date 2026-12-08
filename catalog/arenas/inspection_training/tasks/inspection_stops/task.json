@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "inspection_stops",
+  "name": "Три поста вокруг ограждения",
+  "arena": "inspection_training",
+  "robots": [
+    "boba",
+    "buba"
+  ],
+  "requires": {
+    "sensors": [
+      "time",
+      "line.left",
+      "line.right",
+      "orientation.yaw",
+      "encoder.left",
+      "encoder.right"
+    ],
+    "actions": [
+      "drive",
+      "display"
+    ]
+  },
+  "runner": "scene_v1",
+  "duration_s": 50.0,
+  "start": {
+    "x": -1.15,
+    "y": -0.65,
+    "yaw_rad": 0
+  },
+  "example_program": "solutions/inspection_stops.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "id": "start",
+        "type": "start_in_zone",
+        "zone": "start"
+      },
+      {
+        "id": "stops",
+        "type": "zone_sequence",
+        "zones": [
+          "checkpoint_0",
+          "checkpoint_1",
+          "checkpoint_2"
+        ],
+        "min_dwell_s": 0.85,
+        "max_speed_m_s": 0.016
+      },
+      {
+        "id": "final",
+        "type": "finish_in_zone",
+        "zone": "checkpoint_2"
+      },
+      {
+        "id": "stopped",
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.025
+      }
+    ]
+  },
+  "description": "Объедьте ограждение и отметьтесь на трёх постах. На первых двух остановитесь и поверните на 90°. Остановитесь на последнем посту.",
+  "drive_model": "rigid"
+}

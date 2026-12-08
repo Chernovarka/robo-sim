@@ -1,0 +1,79 @@
+<attachment servo_max_rad=".16" servo_pivot_z_m=".010">
+  <arm_geometry>
+    <visual name="tray">
+      <origin xyz=".127 -.074 -.022" />
+      <geometry>
+        <box size=".120 .016 .006" />
+      </geometry>
+      <material name="scoop_blue">
+        <color rgba=".13 .44 .59 1" />
+      </material>
+    </visual>
+    <collision name="tray">
+      <origin xyz=".127 -.074 -.022" />
+      <geometry>
+        <box size=".120 .016 .006" />
+      </geometry>
+    </collision>
+    <visual name="left_rail">
+      <origin xyz=".105 -.040 -.006" />
+      <geometry>
+        <box size=".155 .006 .027" />
+      </geometry>
+      <material name="scoop_blue">
+        <color rgba=".13 .44 .59 1" />
+      </material>
+    </visual>
+    <collision name="left_rail">
+      <origin xyz=".105 -.040 -.006" />
+      <geometry>
+        <box size=".155 .006 .027" />
+      </geometry>
+    </collision>
+    <visual name="right_rail">
+      <origin xyz=".105 -.108 -.006" />
+      <geometry>
+        <box size=".155 .006 .027" />
+      </geometry>
+      <material name="scoop_blue">
+        <color rgba=".13 .44 .59 1" />
+      </material>
+    </visual>
+    <collision name="right_rail">
+      <origin xyz=".105 -.108 -.006" />
+      <geometry>
+        <box size=".155 .006 .027" />
+      </geometry>
+    </collision>
+    <visual name="backstop">
+      <origin xyz=".064 -.074 -.002" />
+      <geometry>
+        <box size=".008 .077 .045" />
+      </geometry>
+      <material name="scoop_blue">
+        <color rgba=".13 .44 .59 1" />
+      </material>
+    </visual>
+    <collision name="backstop">
+      <origin xyz=".064 -.074 -.002" />
+      <geometry>
+        <box size=".008 .077 .045" />
+      </geometry>
+    </collision>
+    <visual name="mount">
+      <origin xyz=".031 -.036 .004" />
+      <geometry>
+        <box size=".066 .069 .016" />
+      </geometry>
+      <material name="scoop_blue">
+        <color rgba=".13 .44 .59 1" />
+      </material>
+    </visual>
+    <collision name="mount">
+      <origin xyz=".031 -.036 .004" />
+      <geometry>
+        <box size=".066 .069 .016" />
+      </geometry>
+    </collision>
+  </arm_geometry>
+</attachment>

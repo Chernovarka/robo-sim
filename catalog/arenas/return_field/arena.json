@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "runner": "scene_v1",
+  "id": "return_field",
+  "name": "Линейный полигон с отметкой 70",
+  "size_m": [
+    4.2,
+    2.5
+  ],
+  "floor_color": [
+    0.94,
+    0.94,
+    0.93,
+    1
+  ],
+  "walls": {
+    "height_m": 0.08,
+    "thickness_m": 0.04,
+    "color": [
+      0.55,
+      0.58,
+      0.61,
+      1
+    ]
+  },
+  "zones": [
+    {
+      "id": "start_yellow",
+      "shape": "rectangle",
+      "center_m": [
+        -1.0,
+        0
+      ],
+      "size_m": [
+        0.8,
+        0.8
+      ],
+      "color": [
+        0.94,
+        0.76,
+        0.22,
+        1
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "mark_70",
+      "start_m": [
+        0,
+        -0.6
+      ],
+      "end_m": [
+        0,
+        0.6
+      ],
+      "width_m": 0.038,
+      "color": [
+        0.06,
+        0.06,
+        0.07,
+        1
+      ],
+      "sensed": true
+    }
+  ],
+  "obstacles": []
+}

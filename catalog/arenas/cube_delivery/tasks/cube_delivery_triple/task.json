@@ -1,0 +1,117 @@
+{
+  "id": "cube_delivery_triple",
+  "schema_version": 1,
+  "name": "Доставка трёх зелёных кубиков",
+  "arena": "cube_delivery",
+  "robots": [
+    "buba"
+  ],
+  "runner": "scene_v1",
+  "duration_s": 92,
+  "start": {
+    "x": -0.42,
+    "y": -0.5,
+    "yaw_rad": 0
+  },
+  "requires": {
+    "sensors": [
+      "time",
+      "orientation.yaw",
+      "line.left",
+      "line.right",
+      "encoder.left",
+      "encoder.right"
+    ],
+    "actions": [
+      "drive",
+      "servo"
+    ]
+  },
+  "grading": {
+    "type": "points",
+    "checks": [
+      {
+        "id": "deliver_1",
+        "type": "carry_cube",
+        "cargo": "green_1",
+        "zone": "delivery_1"
+      },
+      {
+        "id": "deliver_2",
+        "type": "carry_cube",
+        "cargo": "green_2",
+        "zone": "delivery_2"
+      },
+      {
+        "id": "deliver_3",
+        "type": "carry_cube",
+        "cargo": "green_3",
+        "zone": "delivery_3"
+      },
+      {
+        "type": "cargo_untouched",
+        "kind": "blue"
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.03
+      }
+    ]
+  },
+  "reference_programs": {
+    "buba": "solutions/cube_delivery_triple_buba.py"
+  },
+  "description": "Подведите поворотную рамку под зелёный кубик, поднимите его и отвезите задним ходом в зелёную зону своего ряда. Наклоните рамку и выгрузите кубик на пол. Синие кубики должны остаться на своих местах.",
+  "drive_model": "rigid",
+  "equipment": "scoop_tray",
+  "cargo": [
+    {
+      "id": "green_1",
+      "kind": "green",
+      "center_m": [
+        0,
+        -0.5,
+        0.069
+      ],
+      "size_m": 0.04
+    },
+    {
+      "id": "green_2",
+      "kind": "green",
+      "center_m": [
+        0,
+        0,
+        0.069
+      ],
+      "size_m": 0.04
+    },
+    {
+      "id": "green_3",
+      "kind": "green",
+      "center_m": [
+        0,
+        0.5,
+        0.069
+      ],
+      "size_m": 0.04
+    },
+    {
+      "id": "blue_1",
+      "kind": "blue",
+      "center_m": [
+        0.64,
+        -0.5
+      ],
+      "size_m": 0.04
+    },
+    {
+      "id": "blue_2",
+      "kind": "blue",
+      "center_m": [
+        0.64,
+        0
+      ],
+      "size_m": 0.04
+    }
+  ]
+}

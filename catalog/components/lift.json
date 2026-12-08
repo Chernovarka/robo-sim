@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "id": "lift",
+  "name": "Вертикальный подъёмник",
+  "kind": "actuator",
+  "family": "lift"
+}

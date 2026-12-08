@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "return_after_70",
+  "name": "Разворот за отметкой 70",
+  "arena": "return_field",
+  "robots": [
+    "buba",
+    "boba"
+  ],
+  "requires": {
+    "sensors": [
+      "time",
+      "line.left",
+      "line.right",
+      "encoder.left",
+      "encoder.right",
+      "orientation.yaw"
+    ],
+    "actions": [
+      "drive",
+      "display"
+    ]
+  },
+  "runner": "scene_v1",
+  "duration_s": 48.0,
+  "start": {
+    "x": -1.0,
+    "y": 0.0,
+    "yaw_rad": 0.0
+  },
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "id": "start",
+        "type": "start_fully_in_zone",
+        "zone": "start_yellow"
+      },
+      {
+        "id": "beyond_70",
+        "type": "cross_line_fully",
+        "line": "mark_70",
+        "axis": "x",
+        "side": "positive",
+        "clearance_m": 0.15
+      },
+      {
+        "id": "turn_180",
+        "type": "turn_after_cross",
+        "line": "mark_70",
+        "axis": "x",
+        "side": "positive",
+        "clearance_m": 0.15,
+        "min_angle_rad": 2.75
+      },
+      {
+        "id": "return_to_start",
+        "type": "finish_intersects_zone",
+        "zone": "start_yellow"
+      },
+      {
+        "id": "stopped",
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.07
+      }
+    ]
+  },
+  "reference_programs": {
+    "buba": "solutions/return_after_70_buba.py",
+    "boba": "solutions/return_after_70_boba.py"
+  },
+  "description": "Полностью пересеките отметку 70, развернитесь примерно на пол-оборота и вернитесь в стартовую зону. В конце робот должен стоять.",
+  "drive_model": "rigid"
+}

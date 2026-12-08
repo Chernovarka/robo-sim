@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "boba",
+  "name": "BOBA",
+  "urdf": "src/robo_sim/robots/models/boba.urdf",
+  "sensors": {
+    "time": "time_s",
+    "encoder.left": "left_encoder_ticks",
+    "encoder.right": "right_encoder_ticks",
+    "wheel.left_speed": "left_wheel_rad_s",
+    "wheel.right_speed": "right_wheel_rad_s",
+    "distance.front": "ultrasonic_m",
+    "distance.near": "infrared_m",
+    "line.left": "line_left",
+    "line.right": "line_right",
+    "orientation.yaw": "yaw_rad",
+    "orientation.turn_rate": "yaw_rate_rad_s",
+    "lift.height": "lift_m"
+  },
+  "actions": {
+    "drive": {
+      "kind": "differential",
+      "wheel_radius_m": 0.05,
+      "wheel_track_m": 0.244,
+      "max_wheel_rad_s": 10.0
+    },
+    "lift": {
+      "kind": "position",
+      "min_m": 0.0,
+      "max_m": 0.16
+    },
+    "display": {
+      "kind": "text",
+      "max_characters": 32
+    }
+  },
+  "backends": [
+    "pybullet",
+    "mujoco"
+  ],
+  "runner": "robot_runtime_v1",
+  "components": [
+    "differential_drive",
+    "wheel_encoders",
+    "line_pair",
+    "ultrasonic",
+    "infrared",
+    "orientation",
+    "lift",
+    "display"
+  ],
+  "start_height_m": 0.105,
+  "wheel_motor_max_force": 2.5,
+  "footprint_m": [
+    0.34,
+    0.265
+  ],
+  "attachment_footprint_m": [
+    0.19,
+    0,
+    0.43,
+    0.12
+  ]
+}

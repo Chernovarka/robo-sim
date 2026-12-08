@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "id": "infrared",
+  "name": "Инфракрасный дальномер",
+  "kind": "sensor",
+  "family": "distance"
+}

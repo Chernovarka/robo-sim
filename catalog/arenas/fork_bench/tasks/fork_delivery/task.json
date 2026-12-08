@@ -1,0 +1,57 @@
+{
+  "id": "fork_delivery",
+  "name": "Разгрузите вилы на подставку",
+  "schema_version": 1,
+  "arena": "fork_bench",
+  "runner": "scene_v1",
+  "robots": [
+    "boba"
+  ],
+  "drive_model": "rigid",
+  "requires": {
+    "sensors": [
+      "time",
+      "line.left",
+      "line.right",
+      "lift.height",
+      "orientation.yaw"
+    ],
+    "actions": [
+      "drive",
+      "lift"
+    ]
+  },
+  "start": {
+    "x": -0.42,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "duration_s": 18,
+  "cargo": [
+    {
+      "id": "crate",
+      "kind": "hypothesis",
+      "center_m": [
+        -0.126,
+        0,
+        0.077
+      ],
+      "size_m": 0.1
+    }
+  ],
+  "example_program": "solutions/fork_delivery.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "type": "unload_forks",
+        "zone": "target"
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.03
+      }
+    ]
+  },
+  "description": "Короб 10 см лежит на вилах. Поднимите его, довезите до зелёной зоны, опустите на подставку между вилами и отъедьте."
+}

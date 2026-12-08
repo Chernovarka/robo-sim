@@ -1,0 +1,376 @@
+<robot name="buba">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.0 0.0 0.0" />
+      <mass value="0.8" />
+      <inertia ixx="0.002" iyy="0.002" izz="0.003" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual name="official_chassis">
+      <origin xyz="0.0 0.0 0.0" />
+      <geometry>
+        <mesh filename="../meshes/buba/chassis.stl" scale="1 1 1" />
+      </geometry>
+      <material name="official_chassis_mat">
+        <color rgba="0.8 0.84 0.83 1" />
+      </material>
+    </visual>
+    <collision name="chassis_center">
+      <origin xyz="-0.037 0.0 -0.014" />
+      <geometry>
+        <box size="0.13 0.135 0.014" />
+      </geometry>
+    </collision>
+    <collision name="chassis_front_rail_-1">
+      <origin xyz="0.063 -0.084 -0.021" />
+      <geometry>
+        <box size="0.08 0.018 0.014" />
+      </geometry>
+    </collision>
+    <collision name="chassis_front_rail_1">
+      <origin xyz="0.063 0.084 -0.021" />
+      <geometry>
+        <box size="0.08 0.018 0.014" />
+      </geometry>
+    </collision>
+    <visual name="ultrasonic_mount">
+      <origin xyz="-0.045 0 -0.006" />
+      <geometry>
+        <box size="0.025 0.04 0.013" />
+      </geometry>
+      <material name="ultrasonic_mount_mat">
+        <color rgba="0.16 0.19 0.22 1" />
+      </material>
+    </visual>
+    <visual name="ultrasonic_body">
+      <origin xyz="-0.030 0 -0.004" />
+      <geometry>
+        <box size="0.012 0.032 0.015" />
+      </geometry>
+      <material name="ultrasonic_body_mat">
+        <color rgba="0.13 0.44 0.59 1" />
+      </material>
+    </visual>
+    <visual name="ultrasonic_eye_-1">
+      <origin xyz="-0.021 -0.011 -0.004" rpy="0.0 1.5707963267948966 0.0" />
+      <geometry>
+        <cylinder radius="0.007" length="0.003" />
+      </geometry>
+      <material name="ultrasonic_eye_-1_mat">
+        <color rgba="0.55 0.6 0.62 1" />
+      </material>
+    </visual>
+    <visual name="ultrasonic_eye_1">
+      <origin xyz="-0.021 0.011 -0.004" rpy="0.0 1.5707963267948966 0.0" />
+      <geometry>
+        <cylinder radius="0.007" length="0.003" />
+      </geometry>
+      <material name="ultrasonic_eye_1_mat">
+        <color rgba="0.55 0.6 0.62 1" />
+      </material>
+    </visual>
+    <visual name="infrared_mount">
+      <origin xyz="0.020 -0.084 -0.008" />
+      <geometry>
+        <box size="0.023 0.016 0.013" />
+      </geometry>
+      <material name="infrared_mount_mat">
+        <color rgba="0.16 0.19 0.22 1" />
+      </material>
+    </visual>
+    <visual name="infrared_sensor">
+      <origin xyz="0.035 -0.084 -0.008" />
+      <geometry>
+        <box size="0.015 0.015 0.009" />
+      </geometry>
+      <material name="infrared_sensor_mat">
+        <color rgba="0.13 0.44 0.59 1" />
+      </material>
+    </visual>
+    <visual name="line_left_bracket">
+      <origin xyz="0.046 0.082 -0.025" />
+      <geometry>
+        <box size="0.01 0.012 0.021" />
+      </geometry>
+      <material name="line_left_bracket_mat">
+        <color rgba="0.8 0.84 0.83 1" />
+      </material>
+    </visual>
+    <visual name="line_left">
+      <origin xyz="0.048 0.082 -0.037" />
+      <geometry>
+        <box size="0.014 0.012 0.005" />
+      </geometry>
+      <material name="line_left_mat">
+        <color rgba="0.16 0.19 0.22 1" />
+      </material>
+    </visual>
+    <visual name="line_right_bracket">
+      <origin xyz="0.046 -0.082 -0.025" />
+      <geometry>
+        <box size="0.01 0.012 0.021" />
+      </geometry>
+      <material name="line_right_bracket_mat">
+        <color rgba="0.8 0.84 0.83 1" />
+      </material>
+    </visual>
+    <visual name="line_right">
+      <origin xyz="0.048 -0.082 -0.037" />
+      <geometry>
+        <box size="0.014 0.012 0.005" />
+      </geometry>
+      <material name="line_right_mat">
+        <color rgba="0.16 0.19 0.22 1" />
+      </material>
+    </visual>
+    <visual name="imu_board">
+      <origin xyz="-0.040 0.045 -0.0055" />
+      <geometry>
+        <box size="0.012 0.012 0.003" />
+      </geometry>
+      <material name="imu_board_mat">
+        <color rgba="0.16 0.19 0.22 1" />
+      </material>
+    </visual>
+    <visual name="oled_display">
+      <origin xyz="-0.060 0 -0.005" />
+      <geometry>
+        <box size="0.035 0.022 0.002" />
+      </geometry>
+      <material name="oled_display_mat">
+        <color rgba="0.16 0.19 0.22 1" />
+      </material>
+    </visual>
+    <visual name="servo_mount">
+      <origin xyz="0.091 0.074 -0.009" />
+      <geometry>
+        <box size="0.034 0.031 0.02" />
+      </geometry>
+      <material name="servo_mount_mat">
+        <color rgba="0.16 0.19 0.22 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="left_wheel">
+    <inertial>
+      <origin xyz="0.0 0.0 0.0" />
+      <mass value="0.095" />
+      <inertia ixx="3.44e-05" iyy="6.24e-05" izz="3.44e-05" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual name="left_tire">
+      <origin xyz="0.0 0.0 0.0" />
+      <geometry>
+        <mesh filename="../meshes/buba/wheel_tire.stl" scale="1 1 1" />
+      </geometry>
+      <material name="left_tire_mat">
+        <color rgba="0.11 0.12 0.13 1" />
+      </material>
+    </visual>
+    <visual name="left_rim">
+      <origin xyz="0.0 0.0 0.0" />
+      <geometry>
+        <mesh filename="../meshes/buba/wheel_rim.stl" scale="1 1 1" />
+      </geometry>
+      <material name="left_rim_mat">
+        <color rgba="0.8 0.84 0.83 1" />
+      </material>
+    </visual>
+    <collision name="left_wheel_collision">
+      <origin xyz="0.0 0.0 0.0" rpy="1.5707963267948966 0.0 0.0" />
+      <geometry>
+        <cylinder radius="0.0314" length="0.012" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link" />
+    <child link="left_wheel" />
+    <origin xyz="-0.026 0.086 -0.0206" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <link name="right_wheel">
+    <inertial>
+      <origin xyz="0.0 0.0 0.0" />
+      <mass value="0.095" />
+      <inertia ixx="3.44e-05" iyy="6.24e-05" izz="3.44e-05" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual name="right_tire">
+      <origin xyz="0.0 0.0 0.0" />
+      <geometry>
+        <mesh filename="../meshes/buba/wheel_tire.stl" scale="1 1 1" />
+      </geometry>
+      <material name="right_tire_mat">
+        <color rgba="0.11 0.12 0.13 1" />
+      </material>
+    </visual>
+    <visual name="right_rim">
+      <origin xyz="0.0 0.0 0.0" />
+      <geometry>
+        <mesh filename="../meshes/buba/wheel_rim.stl" scale="1 1 1" />
+      </geometry>
+      <material name="right_rim_mat">
+        <color rgba="0.8 0.84 0.83 1" />
+      </material>
+    </visual>
+    <collision name="right_wheel_collision">
+      <origin xyz="0.0 0.0 0.0" rpy="1.5707963267948966 0.0 0.0" />
+      <geometry>
+        <cylinder radius="0.0314" length="0.012" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link" />
+    <child link="right_wheel" />
+    <origin xyz="-0.026 -0.086 -0.0206" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <link name="support_front_left">
+    <inertial>
+      <origin xyz="0.0 0.0 0.0" />
+      <mass value="0.018" />
+      <inertia ixx="1.326e-06" iyy="1.326e-06" izz="1.2e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual name="support_front_left_official_clip">
+      <origin xyz="0.0 0.0 0.036" />
+      <geometry>
+        <mesh filename="../meshes/buba/skid_clip.stl" scale="1 1 1" />
+      </geometry>
+      <material name="support_front_left_official_clip_mat">
+        <color rgba="0.8 0.84 0.83 1" />
+      </material>
+    </visual>
+    <visual name="support_front_left_teflon">
+      <origin xyz="0.0 0.0 -0.009" />
+      <geometry>
+        <cylinder radius="0.01" length="0.002" />
+      </geometry>
+      <material name="support_front_left_teflon_mat">
+        <color rgba="0.55 0.57 0.57 1" />
+      </material>
+    </visual>
+    <collision name="support_front_left_collision">
+      <origin xyz="0.0 0.0 0.0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="support_front_left_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="support_front_left" />
+    <origin xyz="0.083 0.074 -0.042" />
+  </joint>
+  <link name="support_front_right">
+    <inertial>
+      <origin xyz="0.0 0.0 0.0" />
+      <mass value="0.018" />
+      <inertia ixx="1.326e-06" iyy="1.326e-06" izz="1.2e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual name="support_front_right_official_clip">
+      <origin xyz="0.0 0.0 0.036" />
+      <geometry>
+        <mesh filename="../meshes/buba/skid_clip.stl" scale="1 1 1" />
+      </geometry>
+      <material name="support_front_right_official_clip_mat">
+        <color rgba="0.8 0.84 0.83 1" />
+      </material>
+    </visual>
+    <visual name="support_front_right_teflon">
+      <origin xyz="0.0 0.0 -0.009" />
+      <geometry>
+        <cylinder radius="0.01" length="0.002" />
+      </geometry>
+      <material name="support_front_right_teflon_mat">
+        <color rgba="0.55 0.57 0.57 1" />
+      </material>
+    </visual>
+    <collision name="support_front_right_collision">
+      <origin xyz="0.0 0.0 0.0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="support_front_right_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="support_front_right" />
+    <origin xyz="0.083 -0.074 -0.042" />
+  </joint>
+  <link name="support_rear">
+    <inertial>
+      <origin xyz="0.0 0.0 0.0" />
+      <mass value="0.018" />
+      <inertia ixx="1.326e-06" iyy="1.326e-06" izz="1.2e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual name="support_rear_official_clip">
+      <origin xyz="0.0 0.0 0.036" />
+      <geometry>
+        <mesh filename="../meshes/buba/skid_clip.stl" scale="1 1 1" />
+      </geometry>
+      <material name="support_rear_official_clip_mat">
+        <color rgba="0.8 0.84 0.83 1" />
+      </material>
+    </visual>
+    <visual name="support_rear_teflon">
+      <origin xyz="0.0 0.0 -0.009" />
+      <geometry>
+        <cylinder radius="0.01" length="0.002" />
+      </geometry>
+      <material name="support_rear_teflon_mat">
+        <color rgba="0.55 0.57 0.57 1" />
+      </material>
+    </visual>
+    <collision name="support_rear_collision">
+      <origin xyz="0.0 0.0 0.0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="support_rear_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="support_rear" />
+    <origin xyz="-0.085 0.0 -0.042" />
+  </joint>
+  <link name="servo_arm">
+    <inertial>
+      <origin xyz="0.0 0.0 0.0" />
+      <mass value="0.075" />
+      <inertia ixx="4.5e-05" iyy="0.0001" izz="0.0001" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual name="grip_official">
+      <origin xyz="0 -0.065 0" />
+      <geometry>
+        <mesh filename="../meshes/buba/grip.stl" scale="1 1 1" />
+      </geometry>
+      <material name="grip_official_mat">
+        <color rgba="0.13 0.44 0.59 1" />
+      </material>
+    </visual>
+    <collision name="grip_left_rail">
+      <origin xyz="0.060 -0.125 -0.009" />
+      <geometry>
+        <box size="0.112 0.009 0.010" />
+      </geometry>
+    </collision>
+    <collision name="grip_right_rail">
+      <origin xyz="0.060 -0.005 -0.009" />
+      <geometry>
+        <box size="0.112 0.009 0.010" />
+      </geometry>
+    </collision>
+    <collision name="grip_front_crossbar">
+      <origin xyz="0.116 -0.065 -0.007" />
+      <geometry>
+        <box size="0.009 0.129 0.010" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="servo_joint" type="revolute">
+    <parent link="base_link" />
+    <child link="servo_arm" />
+    <origin xyz="0.098 0.074 -0.016" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.75" upper="0.14" effort="1.5" velocity="2" />
+  </joint>
+</robot>

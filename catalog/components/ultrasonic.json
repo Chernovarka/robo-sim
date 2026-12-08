@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "id": "ultrasonic",
+  "name": "Ультразвуковой дальномер",
+  "kind": "sensor",
+  "family": "distance"
+}

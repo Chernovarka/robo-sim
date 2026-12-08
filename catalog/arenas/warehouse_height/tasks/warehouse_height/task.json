@@ -1,0 +1,53 @@
+{
+  "id": "warehouse_height",
+  "schema_version": 1,
+  "name": "Склад с башнями разной высоты",
+  "arena": "warehouse_height",
+  "robots": [
+    "buba"
+  ],
+  "requires": {
+    "sensors": [
+      "time",
+      "encoder.left",
+      "encoder.right",
+      "orientation.yaw",
+      "distance.near",
+      "distance.front"
+    ],
+    "actions": [
+      "drive",
+      "servo",
+      "leds"
+    ]
+  },
+  "runner": "warehouse_v1",
+  "duration_s": 180,
+  "start": {
+    "x": -1.0,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "objects": {
+    "single": 4,
+    "double": 2,
+    "triple": 1,
+    "seed": 42,
+    "cube_size_m": 0.04
+  },
+  "grading": {
+    "type": "warehouse_v1",
+    "scores": {
+      "start": 2,
+      "control_each": 1,
+      "push_each": 2,
+      "towers": 4,
+      "finish": 5
+    }
+  },
+  "reference_programs": {
+    "buba": "solutions/warehouse_height_buba.py"
+  },
+  "description": "Обойдите десять клеток и остановитесь у каждой хотя бы на секунду. Покажите светодиодами обнаруженную высоту, вытолкните четыре одиночных кубика. Сохраните две двойные башни и одну тройную. Остановитесь в зоне контроля и покажите результат по правилам задания.",
+  "drive_model": "rigid"
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "buba_servo_cycle",
+  "name": "Заезд с поворотом рамки",
+  "arena": "line_stop_training",
+  "robots": [
+    "buba"
+  ],
+  "requires": {
+    "sensors": [
+      "time",
+      "line.left",
+      "line.right",
+      "servo.angle"
+    ],
+    "actions": [
+      "drive",
+      "servo",
+      "display"
+    ]
+  },
+  "runner": "scene_v1",
+  "duration_s": 20.0,
+  "start": {
+    "x": -1.6,
+    "y": 0.0,
+    "yaw_rad": 0.0
+  },
+  "example_program": "solutions/buba_servo_cycle.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "id": "start",
+        "type": "start_in_zone",
+        "zone": "start_yellow"
+      },
+      {
+        "id": "moved",
+        "type": "distance_traveled",
+        "min_distance_m": 0.35
+      },
+      {
+        "id": "servo_operated",
+        "type": "servo_range",
+        "min_range_rad": 0.35
+      },
+      {
+        "id": "stop",
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.06
+      }
+    ]
+  },
+  "description": "Проедьте минимум 35 см. Поверните сервопривод так, чтобы разница между его крайними положениями достигла 0,35 радиана. Остановитесь.",
+  "drive_model": "rigid"
+}
