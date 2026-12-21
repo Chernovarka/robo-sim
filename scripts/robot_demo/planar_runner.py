@@ -30,13 +30,13 @@ def run_planar(engine, gui, duration, output, program, world, camera_mode, save_
     records = []
     if engine == 'pybullet':
         import pybullet as physics
+        from robo_sim.simulators.pybullet_urdf import load_robot
         connection = physics.connect(physics.GUI if gui else physics.DIRECT)
         if connection < 0:
             raise RuntimeError('PyBullet connection failed')
         world.arena_scene.add_pybullet(physics)
         rotation = physics.getQuaternionFromEuler([0, 0, robot.yaw])
-        view = physics.loadURDF(str(path), [robot.x, robot.y, profile['start_height_m']], rotation,
-                                useFixedBase=True, flags=physics.URDF_USE_INERTIA_FROM_FILE)
+        view = load_robot(physics, path, [robot.x, robot.y, profile['start_height_m']], rotation, fixed=True)
         inertial_position, inertial_rotation = physics.getDynamicsInfo(view, -1)[3:5]
         joints = {physics.getJointInfo(view, index)[1].decode(): index
                   for index in range(physics.getNumJoints(view))}

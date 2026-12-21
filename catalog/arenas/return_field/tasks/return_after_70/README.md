@@ -2,7 +2,7 @@
 
 Полностью пересеките отметку 70, развернитесь примерно на пол-оборота и вернитесь в стартовую зону. В конце робот должен стоять.
 
-Роботы: BUBA, BOBA. Датчики задания — `time`, `line.left`, `line.right`, `encoder.left`, `encoder.right`, `orientation.yaw`. Доступные по условию действия — `drive`, `display`. Время заезда — 48 с.
+Роботы: BUBA, BOBA. Датчики задания — `time`, `line.left`, `line.right`, `encoder.left`, `encoder.right`, `orientation.yaw`, `distance.front`. Для управления движением используется `drive`. Время заезда — 48 с.
 
 ## Оценка
 

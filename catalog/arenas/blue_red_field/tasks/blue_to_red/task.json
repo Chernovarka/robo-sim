@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "blue_to_red",
-  "name": "Через ворота в красную зону",
+  "name": "Заезд в бокс задним ходом",
   "arena": "blue_red_field",
   "robots": [
     "buba",
@@ -17,8 +17,7 @@
       "orientation.yaw"
     ],
     "actions": [
-      "drive",
-      "display"
+      "drive"
     ]
   },
   "runner": "scene_v1",
@@ -45,9 +44,9 @@
         "clearance_m": 0.15
       },
       {
-        "id": "finish",
-        "type": "finish_intersects_zone",
-        "zone": "finish_red"
+        "type": "reverse_parking",
+        "zone": "finish_red",
+        "min_distance_m": 0.35
       },
       {
         "id": "stopped",
@@ -56,10 +55,7 @@
       }
     ]
   },
-  "reference_programs": {
-    "buba": "solutions/blue_to_red_buba.py",
-    "boba": "solutions/blue_to_red_boba.py"
-  },
-  "description": "Начните целиком в синей зоне. Полностью пересеките линию ворот с запасом 15 см и остановитесь в красной зоне.",
-  "drive_model": "rigid"
+  "description": "Пересеките ворота, поверните направо и заедьте задним ходом в красный бокс. Остановитесь внутри.",
+  "drive_model": "rigid",
+  "example_program": "solutions/blue_to_red.py"
 }

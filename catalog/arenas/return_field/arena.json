@@ -61,7 +61,8 @@
         0.07,
         1
       ],
-      "sensed": true
+      "sensed": true,
+      "label": "70"
     }
   ],
   "obstacles": []

@@ -19,11 +19,13 @@ def main():
     catalog = Catalog()
     catalog.validate()
     failures = 0
+    total = 0
     with TemporaryDirectory() as directory:
         output = Path(directory) / "run.json"
         for task in catalog.list("tasks"):
             for robot_id in task["robots"]:
                 for engine in catalog.get("robots", robot_id)["backends"]:
+                    total += 1
                     command = [sys.executable, str(ROOT / "scripts/platform.py"), "run",
                                "--task", task["id"], "--robot", robot_id, "--engine", engine,
                                "--seed", str(args.seed), "--output", str(output)]
@@ -34,9 +36,14 @@ def main():
                         continue
                     result = json.loads(output.read_text())
                     grade = result["grade"]
-                    failures += int(not grade["success"])
+                    contacts = result.get("boundary_contacts", {})
+                    deep = {name: sample for name, sample in contacts.items() if sample["distance_m"] < -.0015}
+                    passed = (grade["success"] and result["drive_model"] == "rigid"
+                              and "floor" in contacts and not deep)
+                    failures += int(not passed)
                     print(task["id"], robot_id, engine, result["drive_model"], grade["score"],
-                          "OK" if grade["success"] else grade.get("checks", grade), flush=True)
+                          "OK" if passed else {"grade": grade, "contacts": contacts}, flush=True)
+    print(f"Пройдено {total - failures} из {total}. Ошибок {failures}.")
     return int(failures > 0)
 
 

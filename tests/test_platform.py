@@ -57,6 +57,23 @@ class PlatformTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.catalog.check("buba", "fork_bench", "fork_delivery")
 
+    def test_stalled_wheels_do_not_count_as_parking(self):
+        from robo_sim.platform.grading import stopped
+        records = [{"time_s": t, "world": {"x": 0, "y": 0}} for t in (0, .2)]
+        records[-1]["command"] = {"left_wheel_rad_s": 2, "right_wheel_rad_s": 2}
+        self.assertFalse(stopped(records, .05))
+        records[-1]["command"] = {"left_wheel_rad_s": 0, "right_wheel_rad_s": 0}
+        self.assertTrue(stopped(records, .05))
+
+    def test_delivery_uses_the_selected_robot_setup(self):
+        from robo_sim.platform.scene import ArenaScene
+        for robot in ("buba", "boba"):
+            _, arena, task = self.catalog.check(robot, "cube_delivery", "cube_delivery_single")
+            scene = ArenaScene(arena, task)
+            self.assertEqual("dock_1_left" in scene.obstacles, robot == "boba")
+            self.assertEqual("lift" in task["requires"]["actions"], robot == "boba")
+            self.assertEqual(task["equipment"] == "scoop_tray", robot == "buba")
+
     def test_read_only_installed_sensors(self):
         robot = Robot(self.observation, self.profile)
         self.assertEqual(robot.read("distance.front"), 0.6)

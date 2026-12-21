@@ -46,7 +46,7 @@ def load_program(path, task, robot_profile=None):
     return student_program
 
 
-def make_record(time_s, observation, command, position, yaw, world):
+def make_record(time_s, observation, command, position, yaw, world, cargo_up_z=None):
     grip = getattr(world, "grip", {})
     if world.held in grip and not grip[world.held]["supported"]:
         world.held = None
@@ -69,6 +69,7 @@ def make_record(time_s, observation, command, position, yaw, world):
             "y": round(float(position[1]), 5),
             "yaw_rad": round(float(yaw), 5),
             "cargo": [cargo.as_dict() for cargo in world.cargo],
+            **({"cargo_up_z": cargo_up_z} if cargo_up_z else {}),
             **({"grip": grip, **grip.get("cube", {})} if grip else {}),
             "held_cargo_id": world.held,
             "event": world.last_event,
@@ -95,12 +96,25 @@ def current_mechanism(world):
     return "lift_joint", "lift_motor"
 
 
+def servo_speed(world, default):
+    actions = getattr(world, "robot_profile", {}).get("actions", {})
+    return actions.get("servo", {}).get("max_speed_rad_s", default)
+
+
 def current_urdf(world):
     if hasattr(world, "equipped_urdf"):
         return world.equipped_urdf
     if hasattr(world, "robot_profile"):
         return ROOT / world.robot_profile["urdf"]
     return URDF
+
+
+def record_contact(world, boundary, distance, time_s):
+    if not hasattr(world, "boundary_contacts"):
+        world.boundary_contacts = {}
+    previous = world.boundary_contacts.get(boundary)
+    if previous is None or distance < previous["distance_m"]:
+        world.boundary_contacts[boundary] = {"distance_m": distance, "time_s": time_s}
 
 
 def save_result(engine, records, world, status, output):
@@ -113,6 +127,7 @@ def save_result(engine, records, world, status, output):
         "robot_source": world.robot_profile["urdf"] if hasattr(world, "robot_profile") else str(URDF.relative_to(ROOT)),
         "drive_model": getattr(world, "drive_model", "rigid"),
         "cargo_state": world.summary(),
+        "boundary_contacts": getattr(world, "boundary_contacts", {}),
         "display": records[-1]["display"] if records else "",
         "history": records,
     }
@@ -175,6 +190,8 @@ def pybullet_cargo(p, world):
         objects[cargo.id] = p.createMultiBody(baseMass=.03 if is_warehouse else 0,
                                               baseCollisionShapeIndex=collision,
                                               baseVisualShapeIndex=shape, basePosition=[cargo.x, cargo.y, cargo.z])
+        if cargo.sliding_friction is not None:
+            p.changeDynamics(objects[cargo.id], -1, lateralFriction=cargo.sliding_friction)
     return objects
 
 
@@ -185,17 +202,22 @@ def grip_camera_target(position, yaw, previous):
     return [old + .08 * (new - old) for old, new in zip(previous, target)]
 
 
-def viewer_display(command):
-    text = command.display_text.encode("ascii", "ignore").decode().strip()
-    if any(command.leds):
-        leds = " ".join(str(index + 1) for index, state in enumerate(command.leds) if state)
-        return f"{text}   LEDs: {leds}".strip()
-    return text
+def overview_distance(scene):
+    width, height = scene.size
+    return max(.89 * width, 1.14 * height)
+
+
+LED_POSITIONS = [(-.066, y, .002) for y in (.058, .044, .030)]
+
+
+def led_color(enabled):
+    return (1, .68, .04, 1) if enabled else (.09, .12, .14, 1)
 
 
 def run_pybullet(gui, duration, output, program, world, camera_mode="overview", playback=None):
     import pybullet as p
     from legacy_scene import make_world
+    from robo_sim.simulators.pybullet_urdf import load_robot
 
     connection = p.connect(p.GUI if gui else p.DIRECT)
     if connection < 0:
@@ -214,17 +236,20 @@ def run_pybullet(gui, duration, output, program, world, camera_mode="overview", 
         p.setTimeStep(DT)
         p.setRealTimeSimulation(0)
         p.setPhysicsEngineParameter(numSolverIterations=80)
-        if hasattr(world, "equipped_urdf"):
+        if world.dynamic_cargo and not getattr(world, "warehouse", False):
             p.setPhysicsEngineParameter(numSubSteps=5)
+        boundaries = {}
         if hasattr(world, "arena_scene"):
-            world.arena_scene.add_pybullet(p)
+            objects = world.arena_scene.add_pybullet(p)
+            boundaries = {body: name for name, body in objects.items()
+                          if name == "floor" or name.startswith("wall_")}
         else:
             make_world(decorations=world.task != "crate_placement")
             if world.task == "crate_placement":
                 add_task1_pybullet(p)
         start_rotation = p.getQuaternionFromEuler([0, 0, start_yaw])
-        robot = p.loadURDF(str(robot_urdf), [start_x, start_y, current_robot_height(world)], start_rotation,
-                           useFixedBase=False, flags=p.URDF_USE_INERTIA_FROM_FILE)
+        robot = load_robot(p, robot_urdf, [start_x, start_y, current_robot_height(world)], start_rotation)
+        local_com = p.getDynamicsInfo(robot, -1)[3]
         names = {p.getJointInfo(robot, index)[1].decode(): index for index in range(p.getNumJoints(robot))}
         p.changeDynamics(robot, -1, lateralFriction=0.8)
         for name in ("left_wheel_joint", "right_wheel_joint"):
@@ -236,12 +261,19 @@ def run_pybullet(gui, duration, output, program, world, camera_mode="overview", 
         if "clamp_joint" in names:
             pad_links = {p.getJointInfo(robot, i)[12].decode(): i for i in range(p.getNumJoints(robot))}
         mechanism_joint, _ = current_mechanism(world)
+        servo_rate = servo_speed(world, 2.5)
         scoop = getattr(world, "equipment", None) == "scoop_tray"
+        forks = mechanism_joint == "lift_joint" and world.dynamic_cargo
+        leds = []
+        if gui and "leds" in getattr(world, "robot_profile", {}).get("actions", {}):
+            for offset in LED_POSITIONS:
+                shape = p.createVisualShape(p.GEOM_SPHERE, radius=.006, rgbaColor=led_color(False))
+                leds.append(p.createMultiBody(baseMass=0, baseVisualShapeIndex=shape))
         if scoop:
             p.changeDynamics(robot, names[mechanism_joint], lateralFriction=.085)
         if gui:
             if hasattr(world, "arena_scene"):
-                camera_distance = .92 * max(world.arena_scene.size)
+                camera_distance = overview_distance(world.arena_scene)
                 p.resetDebugVisualizerCamera(cameraDistance=camera_distance, cameraYaw=0,
                                              cameraPitch=-77, cameraTargetPosition=[0, 0, 0])
             else:
@@ -251,9 +283,6 @@ def run_pybullet(gui, duration, output, program, world, camera_mode="overview", 
         control_steps = round(CONTROL_INTERVAL / DT)
         previous_yaw = start_yaw
         previous_t = 0.0
-        display_id = -1
-        display_text = ""
-        command = limited(program.step(observe(0, start_x, start_y, start_yaw, 0, 0, 0, 0, 0, 0, mounts, world)))
         for index in range(round(duration / DT) + 1):
             if not p.isConnected():
                 status = "viewer_closed"
@@ -261,32 +290,43 @@ def run_pybullet(gui, duration, output, program, world, camera_mode="overview", 
             time_s = index * DT
             position, quaternion = p.getBasePositionAndOrientation(robot)
             yaw = p.getEulerFromQuaternion(quaternion)[2]
+            if any(local_com):
+                basis = p.getMatrixFromQuaternion(quaternion)
+                position = tuple(position[i] - sum(basis[3*i+j] * local_com[j] for j in range(3))
+                                 for i in range(3))
             mechanism_value = p.getJointState(robot, names[mechanism_joint])[0]
             lift_height = mechanism_value if mechanism_joint == "lift_joint" else 0.0
             if not getattr(world, "dynamic_cargo", False):
                 world.update(position[0], position[1], yaw, lift_height, base_z=position[2], dt=DT)
             if getattr(world, 'dynamic_cargo', False):
-                world.sync_cargo({item.id: p.getBasePositionAndOrientation(cargo_objects[item.id])[0]
-                                  for item in world.cargo})
+                cargo_poses = {item.id: p.getBasePositionAndOrientation(cargo_objects[item.id])
+                               for item in world.cargo}
+                world.sync_cargo({name: pose[0] for name, pose in cargo_poses.items()})
             else:
                 for cargo in world.cargo:
                     p.resetBasePositionAndOrientation(cargo_objects[cargo.id],
                                                       [cargo.x, cargo.y, cargo.z], [0, 0, 0, 1])
-            if ("clamp_joint" in names or scoop) and index % control_steps == 0:
+            if ("clamp_joint" in names or scoop or forks) and index % control_steps == 0:
                 world.grip = {}
                 for item in world.cargo:
                     if item.kind == "blue":
                         continue
                     cube = cargo_objects[item.id]
                     rotation = p.getMatrixFromQuaternion(p.getBasePositionAndOrientation(cube)[1])
-                    links = [names["servo_joint"]] if scoop else [pad_links[name] for name in ("fixed_pad", "moving_pad")]
-                    contacts = [bool(p.getContactPoints(robot, cube, linkIndexA=link)) for link in links]
+                    links = [names[mechanism_joint]] if scoop or forks else [pad_links[name] for name in ("fixed_pad", "moving_pad")]
+                    contacts = [any(contact[8] <= .0001 and (not (scoop or forks) or contact[7][2] < -.5)
+                                    for contact in p.getContactPoints(robot, cube, linkIndexA=link))
+                                for link in links]
                     world.grip[item.id] = {
                         "clearance_m": item.z - item.size / 2 * sum(abs(v) for v in rotation[6:9]),
                         "pad_contacts": contacts,
                         "supported": all(contacts),
-                        "required_clearance_m": .058 if scoop else .010,
+                        "required_clearance_m": .058 if scoop or forks else .010,
                     }
+            if leds and (playback is None or playback.frame_due(index, DT)):
+                for lamp, offset in zip(leds, LED_POSITIONS):
+                    center, orientation = p.multiplyTransforms(position, quaternion, offset, [0, 0, 0, 1])
+                    p.resetBasePositionAndOrientation(lamp, center, orientation)
             if (gui and camera_mode in ("follow", "grip")
                     and (playback is None or playback.frame_due(index, DT))):
                 if camera_mode == "grip":
@@ -295,6 +335,11 @@ def run_pybullet(gui, duration, output, program, world, camera_mode="overview", 
                 else:
                     p.resetDebugVisualizerCamera(1.45, 55, -43, [position[0],position[1],.08])
             if index % control_steps == 0:
+                if boundaries:
+                    for contact in p.getContactPoints():
+                        boundary = boundaries.get(contact[1]) or boundaries.get(contact[2])
+                        if boundary:
+                            record_contact(world, boundary, contact[8], time_s)
                 left_angle, left_speed = p.getJointState(robot, names["left_wheel_joint"])[:2]
                 right_angle, right_speed = p.getJointState(robot, names["right_wheel_joint"])[:2]
                 elapsed = time_s - previous_t
@@ -306,16 +351,11 @@ def run_pybullet(gui, duration, output, program, world, camera_mode="overview", 
                                       lift_height, mounts, world,
                                       servo_rad=mechanism_value if mechanism_joint == "servo_joint" else 0.0)
                 command = limited(program.step(observation))
-                records.append(make_record(time_s, observation, command, position, yaw, world))
-                if gui:
-                    text = viewer_display(command)
-                    if text != display_text:
-                        if display_id >= 0:
-                            p.removeUserDebugItem(display_id)
-                        display_id = (p.addUserDebugText(text, [0, 0, .16], textColorRGB=[.12, .17, .24],
-                                                       textSize=1.5, parentObjectUniqueId=robot)
-                                      if text else -1)
-                        display_text = text
+                for lamp, enabled in zip(leds, command.leds):
+                    p.changeVisualShape(lamp, -1, rgbaColor=led_color(enabled))
+                cargo_up_z = ({name: p.getMatrixFromQuaternion(pose[1])[8]
+                               for name, pose in cargo_poses.items()} if world.dynamic_cargo else None)
+                records.append(make_record(time_s, observation, command, position, yaw, world, cargo_up_z))
             if index == round(duration / DT):
                 break
             for joint, speed in (("left_wheel_joint", command.left_wheel_rad_s),
@@ -327,7 +367,7 @@ def run_pybullet(gui, duration, output, program, world, camera_mode="overview", 
                                         targetPosition=command.lift_m, force=40.0, maxVelocity=0.14)
             else:
                 p.setJointMotorControl2(robot, names[mechanism_joint], p.POSITION_CONTROL,
-                                        targetPosition=command.servo_rad, force=1.5, maxVelocity=2.5)
+                                        targetPosition=command.servo_rad, force=1.5, maxVelocity=servo_rate)
             if "clamp_joint" in names:
                 p.setJointMotorControl2(robot, names["clamp_joint"], p.POSITION_CONTROL,
                                         targetPosition=.034 if command.clamp_closed else 0, force=6, maxVelocity=.06)
@@ -353,10 +393,16 @@ def add_mujoco_cargo(xml, world):
                              pos=f"{cargo.x} {cargo.y} {cargo.z}", **({} if dynamic else {'mocap': 'true'}))
         if dynamic:
             ET.SubElement(body, 'freejoint', name=f'{cargo.id}_free')
-        ET.SubElement(body, "geom", name=f"{cargo.id}_visual", type="box",
+        geom = ET.SubElement(body, "geom", name=f"{cargo.id}_visual", type="box",
                       size=" ".join([str(cargo.size / 2)] * 3),
                       rgba=color, **({'mass': '0.03', 'solref': '0.006 1', 'friction': '0.8 0.004 0.0001'} if dynamic
                                     else {'contype': '0', 'conaffinity': '0'}))
+
+        if dynamic and cargo.sliding_friction is not None:
+            geom.set("solref", ".003 1")
+            geom.set("solimp", ".94 .99 .001")
+            geom.set("friction", f"{cargo.sliding_friction} .004 .0001")
+            geom.set("priority", "1")
 
 
 def run_mujoco(gui, duration, output, program, world, camera_mode="overview", playback=None):
@@ -372,18 +418,30 @@ def run_mujoco(gui, duration, output, program, world, camera_mode="overview", pl
     elif world.task == "crate_placement":
         add_task1_mujoco(scene)
     add_mujoco_cargo(scene, world)
-    if getattr(world, "equipment", None) == "scoop_tray":
-        tray = scene.find(".//geom[@name='servo_arm_collision_0']")
-        tray.set("friction", ".075 .004 .0001")
-        tray.set("priority", "2")
+    scoop = getattr(world, "equipment", None) == "scoop_tray"
+    if scoop:
+        for index in (0, 1):
+            surface = scene.find(f".//geom[@name='servo_arm_collision_{index}']")
+            surface.set("friction", ".075 .004 .0001")
+            surface.set("priority", "2")
+            surface.set("solref", ".006 1")
         contact = ET.SubElement(scene, "contact")
         for item in world.cargo:
             if item.kind == "green":
                 ET.SubElement(contact, "pair", geom1="arena_floor", geom2=item.id + "_visual",
                               solref=".003 1", solimp=".94 .99 .001", friction=".8 .8 .004 .0001 .0001")
+    leds = []
+    if gui and "leds" in getattr(world, "robot_profile", {}).get("actions", {}):
+        base = scene.find(".//body[@name='base_link']")
+        for i, offset in enumerate(LED_POSITIONS):
+            name = f"led_{i}"
+            ET.SubElement(base, "site", name=name, type="sphere", size=".006",
+                          pos=" ".join(map(str, offset)), rgba=" ".join(map(str, led_color(False))))
+            leds.append(name)
     model = mujoco.MjModel.from_xml_string(ET.tostring(scene, encoding="unicode"),
                                             assets=mesh_assets_from_urdf(robot_urdf))
-    substeps = 5
+    model.vis.global_.fovy = 60
+    substeps = 10 if scoop else 5
     model.opt.timestep = DT / substeps
     data = mujoco.MjData(model)
     start_index = model.jnt_qposadr[model.joint("base_freejoint").id]
@@ -391,9 +449,11 @@ def run_mujoco(gui, duration, output, program, world, camera_mode="overview", pl
                                                math.cos(start_yaw / 2), 0, 0, math.sin(start_yaw / 2)]
     mujoco.mj_forward(model, data)
     mechanism_joint, mechanism_motor = current_mechanism(world)
-    scoop = getattr(world, "equipment", None) == "scoop_tray"
     contact_geoms = []
-    if scoop:
+    forks = mechanism_joint == "lift_joint" and world.dynamic_cargo
+    if forks:
+        contact_geoms = [model.geom(f"lift_carriage_collision_{i}").id for i in range(2)]
+    elif scoop:
         contact_geoms = [model.geom("servo_arm_collision_0").id]
     elif hasattr(world, "equipped_urdf"):
         contact_geoms = [model.geom(name + "_collision_0").id for name in ("fixed_pad", "moving_pad")]
@@ -405,24 +465,26 @@ def run_mujoco(gui, duration, output, program, world, camera_mode="overview", pl
                  if not getattr(world, 'dynamic_cargo', False) else {})
     cargo_body_ids = {cargo.id: model.body(cargo.id).id for cargo in world.cargo}
     base_id = model.body("base_link").id
+    boundaries = {i: model.geom(i).name.removeprefix("arena_") for i in range(model.ngeom)
+                  if model.geom(i).name.startswith("arena_wall_") or model.geom(i).name == "arena_floor"}
     mounts = sensor_mounts(robot_urdf)
     camera_target = None
     records = []
     status = "complete"
+    rate = .14 if mechanism_joint == "lift_joint" else servo_speed(world, 2.0)
     mechanism_target = 0.0
     control_steps = round(CONTROL_INTERVAL / DT)
     previous_yaw = start_yaw
     previous_t = 0.0
     viewer = None
-    display_text = ""
-    command = limited(program.step(observe(0, start_x, start_y, start_yaw, 0, 0, 0, 0, 0, 0, mounts, world)))
+    previous_leds = None
     try:
         if gui:
             from mujoco import viewer as mujoco_viewer
             viewer = mujoco_viewer.launch_passive(model, data, show_left_ui=False, show_right_ui=False)
             with viewer.lock():
                 if hasattr(world, "arena_scene"):
-                    viewer.cam.distance = .92 * max(world.arena_scene.size)
+                    viewer.cam.distance = overview_distance(world.arena_scene)
                     viewer.cam.azimuth = 90
                     viewer.cam.elevation = -77
                     viewer.cam.lookat[:] = [0, 0, 0.02]
@@ -449,18 +511,25 @@ def run_mujoco(gui, duration, output, program, world, camera_mode="overview", pl
             else:
                 for cargo in world.cargo:
                     data.mocap_pos[mocap_ids[cargo.id], :] = [cargo.x, cargo.y, cargo.z]
-            if hasattr(world, "equipped_urdf") and index % control_steps == 0:
+            if contact_geoms and index % control_steps == 0:
                 world.grip = {}
                 for item in world.cargo:
                     if item.kind == "blue":
                         continue
                     cube_id = model.geom(item.id + "_visual").id
-                    touching = {int(g) for c in data.contact if cube_id in c.geom and c.dist <= 0 for g in c.geom}
+                    touching = set()
+                    for contact in data.contact:
+                        if cube_id not in contact.geom or contact.dist > 0:
+                            continue
+                        first, second = contact.geom
+                        normal_z = contact.frame[2] if second == cube_id else -contact.frame[2]
+                        if not (scoop or forks) or normal_z > .5:
+                            touching.add(first if second == cube_id else second)
                     contacts = [geom in touching for geom in contact_geoms]
                     world.grip[item.id] = {
                         "pad_contacts": contacts,
-                        "supported": any(contacts) if scoop else all(contacts),
-                        "required_clearance_m": .058 if scoop else .010,
+                        "supported": any(contacts) if scoop or forks else all(contacts),
+                        "required_clearance_m": .058 if scoop or forks else .010,
                         "clearance_m": float(item.z - item.size / 2 * sum(abs(data.geom_xmat[cube_id, 6:9]))),
                     }
             if (viewer is not None and camera_mode in ("follow", "grip")
@@ -474,9 +543,15 @@ def run_mujoco(gui, duration, output, program, world, camera_mode="overview", pl
                         viewer.cam.elevation = -34 if scoop else -23
                     else:
                         viewer.cam.lookat[:] = [position[0], position[1], .08]
+                        viewer.cam.azimuth = 145
                         viewer.cam.distance = 1.45
                         viewer.cam.elevation = -43
             if index % control_steps == 0:
+                if boundaries:
+                    for contact in data.contact:
+                        boundary = boundaries.get(contact.geom[0]) or boundaries.get(contact.geom[1])
+                        if boundary:
+                            record_contact(world, boundary, float(contact.dist), time_s)
                 elapsed = time_s - previous_t
                 delta_yaw = math.atan2(math.sin(yaw - previous_yaw), math.cos(yaw - previous_yaw))
                 yaw_rate = delta_yaw / elapsed if elapsed > 0 else 0
@@ -487,21 +562,14 @@ def run_mujoco(gui, duration, output, program, world, camera_mode="overview", pl
                                       lift_height, mounts, world,
                                       servo_rad=mechanism_value if mechanism_joint == "servo_joint" else 0.0)
                 command = limited(program.step(observation))
-                records.append(make_record(time_s, observation, command, position, yaw, world))
-                if viewer is not None:
-                    text = viewer_display(command)
-                    if text != display_text:
-                        if text:
-                            viewer.set_texts((None, None, "DISPLAY", text))
-                        else:
-                            viewer.clear_texts()
-                        display_text = text
+                cargo_up_z = ({name: float(data.xmat[body_id, 8])
+                               for name, body_id in cargo_body_ids.items()} if world.dynamic_cargo else None)
+                records.append(make_record(time_s, observation, command, position, yaw, world, cargo_up_z))
             if index == round(duration / DT):
                 break
             data.ctrl[actuators["left_wheel_motor"]] = command.left_wheel_rad_s
             data.ctrl[actuators["right_wheel_motor"]] = command.right_wheel_rad_s
             target = command.lift_m if mechanism_joint == "lift_joint" else command.servo_rad
-            rate = .14 if mechanism_joint == "lift_joint" else 2.0
             mechanism_target += max(-rate * DT, min(rate * DT, target - mechanism_target))
             data.ctrl[actuators[mechanism_motor]] = mechanism_target
             if getattr(world, "equipment", None) == "side_clamp":
@@ -514,7 +582,13 @@ def run_mujoco(gui, duration, output, program, world, camera_mode="overview", pl
                 if playback is not None and not playback.frame_due(index, DT):
                     continue
                 try:
-                    viewer.sync(state_only=playback is not None)
+                    changed = bool(leds) and previous_leds != command.leds
+                    if changed:
+                        with viewer.lock():
+                            for name, enabled in zip(leds, command.leds):
+                                model.site(name).rgba[:] = led_color(enabled)
+                        previous_leds = command.leds
+                    viewer.sync(state_only=playback is not None and not changed)
                 except RuntimeError:
                     if viewer.is_running():
                         raise
@@ -557,12 +631,15 @@ def main():
             parser.error("Scene and task manifests must be provided together, without --cargo-file")
         from robo_sim.platform.scene import ArenaScene
         from robo_sim.platform.grading import validate_grading
-        arena_scene = ArenaScene.from_file(args.scene_config)
         task_profile = json.loads(args.task_config.read_text(encoding="utf-8"))
+        if robot_profile:
+            from robo_sim.platform.catalog import robot_task
+            task_profile = robot_task(task_profile, robot_profile["id"])
+        arena_scene = ArenaScene.from_file(args.scene_config, task_profile)
         if "box_rule" in task_profile or "field_rule" in task_profile:
             from robo_sim.platform.box_code import box_arena
             manifest, answer = box_arena(arena_scene.manifest, task_profile, args.seed if args.seed is not None else 42)
-            arena_scene = ArenaScene(manifest)
+            arena_scene = ArenaScene(manifest, task_profile)
             task_profile["expected_display"] = answer
         if task_profile["id"] != args.task or task_profile["arena"] != arena_scene.id:
             parser.error("Task and arena manifests do not match the selected task")
@@ -575,7 +652,7 @@ def main():
         else:
             validate_grading(task_profile, arena_scene)
             from robo_sim.training.world import Cargo
-            cargo = [Cargo(item["id"], item["kind"], *item["center_m"], size=item["size_m"])
+            cargo = [Cargo(item["id"], item["kind"], *item["center_m"], size=item["size_m"], sliding_friction=item.get("sliding_friction"))
                      for item in task_profile.get("cargo", [])]
             world = TrainingWorld(cargo=cargo, task=args.task)
             world.dynamic_cargo = bool(cargo)

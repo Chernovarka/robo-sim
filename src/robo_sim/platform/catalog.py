@@ -1,8 +1,17 @@
 import json
+import math
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[3]
+
+
+def robot_task(task, robot_id):
+    settings = task.get("robot_settings", {}).get(robot_id, {})
+    allowed = {"start", "equipment", "requires", "duration_s", "arena_setup"}
+    if settings.keys() - allowed:
+        raise ValueError(f"Unknown task settings for {robot_id}")
+    return {**task, **settings}
 
 
 class Catalog:
@@ -63,12 +72,14 @@ class Catalog:
                 raise ValueError(f"Unknown arena runner: {arena['id']}")
         for task in self.list("tasks"):
             arena = self.get("arenas", task["arena"])
+            if set(task.get("robot_settings", {})) - set(task.get("robots", [])):
+                raise ValueError(f"Settings for undeclared robot in {task['id']}")
             if not task.get("robots"):
                 raise ValueError(f"No compatible robots declared for {task['id']}")
             if task.get("runner") in ("scene_v1", "warehouse_v1"):
                 if arena.get("runner") != "scene_v1":
                     raise ValueError(f"Task {task['id']} requires a scene_v1 arena")
-                scene = ArenaScene(arena)
+                scene = ArenaScene(arena, task)
                 if task["runner"] == "warehouse_v1":
                     from robo_sim.platform.grading import validate_warehouse
                     validate_warehouse(task, scene)
@@ -110,6 +121,22 @@ class Catalog:
             raise ValueError(f"Task {task_id} uses arena {task['arena']}, not {arena_id}")
         if robot_id not in task["robots"]:
             raise ValueError(f"Task {task_id} does not support robot {robot_id}")
+        task = robot_task(task, robot_id)
+        if robot_id in task.get("robot_settings", {}):
+            from robo_sim.platform.scene import ArenaScene
+            from robo_sim.platform.grading import validate_grading
+            scene = ArenaScene(arena, task)
+            start = task["start"]
+            if not all(math.isfinite(start[key]) for key in ("x", "y", "yaw_rad")) or any(
+                    abs(start[axis]) >= limit / 2 for axis, limit in zip(("x", "y"), scene.size)):
+                raise ValueError(f"Invalid start for {robot_id} in {task_id}")
+            if not math.isfinite(task["duration_s"]) or task["duration_s"] <= 0:
+                raise ValueError(f"Invalid duration for {robot_id} in {task_id}")
+            if task["runner"] == "warehouse_v1":
+                from robo_sim.platform.grading import validate_warehouse
+                validate_warehouse(task, scene)
+            else:
+                validate_grading(task, scene)
         from robo_sim.platform.equipment import equipment_actions
         robot["actions"].update(equipment_actions(task, robot))
         for category, available in (("sensors", robot["sensors"]), ("actions", robot["actions"])):

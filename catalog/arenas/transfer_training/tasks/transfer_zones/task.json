@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "transfer_zones",
-  "name": "От старта через розовую зону",
+  "name": "Объезд через розовую зону",
   "arena": "transfer_training",
   "robots": [
     "boba",
@@ -10,14 +10,12 @@
   "requires": {
     "sensors": [
       "time",
+      "orientation.yaw",
       "line.left",
-      "line.right",
-      "encoder.left",
-      "encoder.right"
+      "line.right"
     ],
     "actions": [
-      "drive",
-      "display"
+      "drive"
     ]
   },
   "runner": "scene_v1",
@@ -46,6 +44,15 @@
         ]
       },
       {
+        "id": "pause",
+        "type": "zone_sequence",
+        "zones": [
+          "middle_pink"
+        ],
+        "min_dwell_s": 1,
+        "max_speed_m_s": 0.02
+      },
+      {
         "id": "marker",
         "type": "line_observed",
         "line": "finish_marker"
@@ -62,6 +69,6 @@
       }
     ]
   },
-  "description": "Стартуйте в жёлтой зоне, проедьте через розовую зону и въедьте в жёлтую зону финиша. По пути обнаружьте финишную полосу датчиком линии. Остановитесь внутри финишной зоны.",
+  "description": "Объедьте заграждение через розовую зону, остановитесь в ней на секунду, затем найдите финишную полосу в жёлтой зоне.",
   "drive_model": "rigid"
 }

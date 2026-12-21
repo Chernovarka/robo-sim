@@ -1,6 +1,6 @@
 {
   "id": "place_on_line",
-  "name": "Поставить короб на отметку 50",
+  "name": "Со стеллажа на подставку",
   "schema_version": 1,
   "arena": "crate_line",
   "runner": "scene_v1",
@@ -22,11 +22,11 @@
     ]
   },
   "start": {
-    "x": -0.42,
+    "x": -0.7,
     "y": 0,
     "yaw_rad": 0
   },
-  "duration_s": 21,
+  "duration_s": 29,
   "cargo": [
     {
       "id": "crate",
@@ -34,18 +34,19 @@
       "center_m": [
         -0.126,
         0,
-        0.077
+        0.095
       ],
       "size_m": 0.1
     }
   ],
-  "example_program": "solutions/fork_delivery.py",
+  "example_program": "solutions/place_on_line.py",
   "grading": {
     "type": "all",
     "checks": [
       {
         "type": "unload_forks",
-        "zone": "target"
+        "zone": "target",
+        "pickup": true
       },
       {
         "type": "robot_stopped",
@@ -53,5 +54,5 @@
       }
     ]
   },
-  "description": "Поднимите короб с начальной позиции, найдите отметку 50 и оставьте короб на подставке в синей зоне."
+  "description": "Подведите пустые вилы под короб на первой опоре. Снимите его, перевезите к отметке 50 и оставьте на второй опоре."
 }

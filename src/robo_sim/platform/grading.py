@@ -1,7 +1,7 @@
 import math
 
 
-RULE_KINDS = {"unload_forks", "tower_state", "carry_cube", "cargo_untouched", "box_answer", "answer_bay", "start_in_zone", "finish_in_zone", "start_fully_in_zone", "finish_intersects_zone", "zone_sequence", "line_observed", "robot_near_line", "robot_stopped", "distance_traveled", "servo_range", "cross_line_fully", "turn_after_cross"}
+RULE_KINDS = {"reverse_parking", "push_cube", "unload_forks", "tower_state", "carry_cube", "cargo_untouched", "box_answer", "answer_bay", "start_in_zone", "finish_in_zone", "start_fully_in_zone", "finish_intersects_zone", "zone_sequence", "line_observed", "robot_near_line", "robot_stopped", "distance_traveled", "servo_range", "cross_line_fully", "turn_after_cross"}
 
 
 def validate_grading(task, arena):
@@ -13,6 +13,10 @@ def validate_grading(task, arena):
         raise ValueError(f"Task {task['id']} has no grading checks")
     boxes = []
     for item in task.get("cargo", []):
+        friction = item.get("sliding_friction")
+        if friction is not None and (not isinstance(friction, (int, float)) or
+                                     not math.isfinite(friction) or friction < 0):
+            raise ValueError(f"Invalid cargo sliding friction: {item['id']}")
         side = item["size_m"]
         center = item["center_m"]
         if not math.isfinite(side) or side <= 0 or len(center) not in (2, 3) or not all(map(math.isfinite, center)):
@@ -35,13 +39,15 @@ def validate_grading(task, arena):
         kind = check.get("type")
         if kind not in RULE_KINDS:
             raise ValueError(f"Unsupported grading check: {kind}")
-        if kind in ("start_in_zone", "finish_in_zone", "start_fully_in_zone", "finish_intersects_zone") and check.get("zone") not in arena.zones:
+        if kind in ("reverse_parking", "start_in_zone", "finish_in_zone", "start_fully_in_zone", "finish_intersects_zone") and check.get("zone") not in arena.zones:
             raise ValueError(f"Unknown grading zone: {check.get('zone')}")
+        if kind == "unload_forks" and (check.get("zone") not in arena.zones or len(boxes) != 1):
+            raise ValueError("Fork unloading requires one crate and a destination")
         if kind == "answer_bay" and any(check.get(parity) not in arena.zones for parity in ("even", "odd")):
             raise ValueError("answer_bay requires two known zones")
-        if kind == "carry_cube" and (check.get("zone") not in arena.zones or
+        if kind in ("push_cube", "carry_cube") and (check.get("zone") not in arena.zones or
                                      not any(item["id"] == check.get("cargo") for item in task.get("cargo", []))):
-            raise ValueError("carry_cube requires a known cargo item and destination")
+            raise ValueError("Cube delivery requires a known cargo item and destination")
         if kind == "zone_sequence":
             zones = check.get("zones")
             if not isinstance(zones, list) or not zones or any(zone not in arena.zones for zone in zones):
@@ -58,7 +64,7 @@ def validate_grading(task, arena):
             raise ValueError("robot_stopped requires positive max_speed_m_s")
         if kind == "servo_range" and float(check.get("min_range_rad", -1)) <= 0:
             raise ValueError("servo_range requires positive min_range_rad")
-        if kind == "distance_traveled" and float(check.get("min_distance_m", -1)) <= 0:
+        if kind in ("reverse_parking", "distance_traveled") and float(check.get("min_distance_m", -1)) <= 0:
             raise ValueError("distance_traveled requires positive min_distance_m")
         if kind in ("cross_line_fully", "turn_after_cross"):
             if check.get("line") not in arena.lines:
@@ -90,6 +96,14 @@ def ending_speed(records):
         return math.inf
     return math.hypot(last["world"]["x"] - earlier["world"]["x"],
                       last["world"]["y"] - earlier["world"]["y"]) / elapsed
+
+
+def stopped(records, limit):
+    last = records[-1]
+    command = last.get("command", {})
+    return (ending_speed(records) <= limit
+            and abs(last.get("observation", {}).get("yaw_rate_rad_s", 0)) < .12
+            and all(abs(command.get(key, 0)) < .01 for key in ("left_wheel_rad_s", "right_wheel_rad_s")))
 
 
 def zone_sequence_satisfied(arena, records, check):
@@ -193,6 +207,17 @@ def grade_task(task, arena, records, status, mounts, robot_profile=None):
             passed = robot_in_zone(arena, first["world"], check["zone"], True, robot_profile)
         elif kind == "finish_intersects_zone":
             passed = robot_in_zone(arena, final["world"], check["zone"], False, robot_profile)
+        elif kind == "reverse_parking":
+            end = final["world"]
+            passed = False
+            if robot_in_zone(arena, end, check["zone"], True, robot_profile):
+                for record in reversed(records):
+                    pose = record["world"]
+                    if math.sin(pose["yaw_rad"]) > -.98 or abs(pose["x"] - end["x"]) > .05:
+                        break
+                    if end["y"] - pose["y"] >= check["min_distance_m"]:
+                        passed = True
+                        break
         elif kind == "zone_sequence":
             passed = zone_sequence_satisfied(arena, records, check)
         elif kind == "line_observed":
@@ -204,26 +229,59 @@ def grade_task(task, arena, records, status, mounts, robot_profile=None):
         elif kind == "robot_near_line":
             passed = arena.distance_to_line(final["world"]["x"], final["world"]["y"], check["line"]) <= check["max_distance_m"]
         elif kind == "robot_stopped":
-            passed = ending_speed(records) <= check["max_speed_m_s"]
+            passed = stopped(records, check["max_speed_m_s"])
         elif kind == "distance_traveled":
             passed = traveled_distance(records) >= check["min_distance_m"]
         elif kind == "cross_line_fully":
             passed = bool(crossing_records(arena, records, check, robot_profile))
         elif kind == "turn_after_cross":
             passed = turn_after_cross_satisfied(arena, records, check, robot_profile)
+        elif kind == "push_cube":
+            samples = [next(item for item in record["world"]["cargo"] if item["id"] == check["cargo"])
+                       for record in records]
+            cube = samples[-1]
+            passed = (_box_in_zone_xy(cube["x"], cube["y"], arena.zones[check["zone"]], True)
+                      and all(abs(item["z"] - .020) <= .002 for item in samples)
+                      and cube["x"] - final["world"]["x"] > .32)
         elif kind == "unload_forks":
             crate = final["world"]["cargo"][0]
             zone = arena.zones[check["zone"]]
-            carried = [r["world"]["cargo"][0]["x"] for r in records if r["world"]["cargo"][0]["z"] > .12]
-            passed = (carried and max(carried) - min(carried) >= .2 and
-                      abs(crate["x"] - zone["center_m"][0]) < .045 and abs(crate["y"]) < .04 and
-                      .09 < crate["z"] < .10 and crate["x"] - final["world"]["x"] > .48)
+            raised = []
+            carried = False
+            for record in records:
+                item = record["world"]["cargo"][0]
+                if item["z"] > .12 and record["world"].get("grip", {}).get(item["id"], {}).get("supported"):
+                    if not raised:
+                        raised = (item["x"], item["y"])
+                    carried |= math.dist(raised, (item["x"], item["y"])) >= .20
+                else:
+                    raised = []
+            passed = (carried and math.dist((crate["x"], crate["y"]), zone["center_m"]) < .045
+                      and .09 < crate["z"] < .10 and
+                      math.hypot(crate["x"] - final["world"]["x"], crate["y"] - final["world"]["y"]) > .48)
+            if check.get("pickup"):
+                passed = passed and any(
+                    r["world"]["cargo"][0]["z"] > .12 and
+                    abs(r["world"]["cargo"][0]["x"] - first["world"]["cargo"][0]["x"]) < .02
+                    for r in records)
         elif kind == "tower_state":
             items = {item["id"]: item for item in final["world"]["cargo"]}
             base, top = items["base"], items["top"]
             if check["action"] == "knock":
-                passed = (_box_in_zone_xy(base["x"], base["y"], arena.zones["origin"], True) and
-                          top["z"] < .03 and math.hypot(top["x"] - base["x"], top["y"] - base["y"]) > .04)
+                initial_base = next(item for item in first["world"]["cargo"] if item["id"] == "base")
+                base_stable = True
+                for record in records:
+                    world = record["world"]
+                    sample = next(item for item in world["cargo"] if item["id"] == "base")
+                    shift = math.hypot(sample["x"] - initial_base["x"], sample["y"] - initial_base["y"])
+                    up_z = world.get("cargo_up_z", {}).get("base", 1.0)
+                    if (shift > .003 or abs(sample["z"] - initial_base["z"]) > .002
+                            or up_z < math.cos(math.radians(10))):
+                        base_stable = False
+                        break
+                passed = (base_stable and _box_in_zone_xy(base["x"], base["y"], arena.zones["origin"], True)
+                          and abs(top["z"] - .02) <= .003
+                          and math.hypot(top["x"] - base["x"], top["y"] - base["y"]) > .04)
             else:
                 passed = (_box_in_zone_xy(base["x"], base["y"], arena.zones["target"], True) and top["z"] > .054 and
                           math.hypot(top["x"] - base["x"], top["y"] - base["y"]) < .02)
@@ -243,7 +301,8 @@ def grade_task(task, arena, records, status, mounts, robot_profile=None):
             inside = all(abs(cube[axis] - center) + .035 <= size / 2
                          for axis, center, size in zip(("x", "y"), zone["center_m"], zone["size_m"]))
             clear = math.hypot(final["world"]["x"] - cube["x"], final["world"]["y"] - cube["y"]) > .32
-            passed = farthest >= .20 and inside and .018 <= cube["z"] <= .023 and clear
+            resting = abs(cube["z"] - .020 - zone.get("support_height_m", 0)) <= .003
+            passed = farthest >= .20 and inside and resting and clear and not grip.get("supported")
         elif kind == "cargo_untouched":
             initial = {item["id"]: (item["x"], item["y"], item["z"]) for item in first["world"]["cargo"]
                        if item["kind"] == check["kind"]}
@@ -365,7 +424,7 @@ def warehouse_visits(task, layout, scene, records, robot_profile):
                 from_index = index + 1
                 break
         passed.append(found)
-    return passed
+    return passed, from_index
 
 
 def _box_in_zone(item, zone, require_inside):
@@ -393,18 +452,27 @@ def grade_warehouse(task, scene, records, status, world, robot_profile):
     departed = any(not robot_in_zone(scene, record['world'], 'start', False, robot_profile)
                    for record in records)
     startup = startup_indication(task, records)
-    visits = warehouse_visits(task, layout, scene, records, robot_profile)
+    visits, survey_end = warehouse_visits(task, layout, scene, records, robot_profile)
     cube_map = {(item.cell, item.level): item for item in world.cargo}
     pushed = []
     towers_ok = True
     for cell, levels in layout.items():
         if levels == 1:
-            pushed.append(not _box_in_zone(cube_map[(cell, 0)], scene.zones[f'cell_{cell}'], False))
+            cube = cube_map[(cell, 0)]
+            zone = scene.zones[f'cell_{cell}']
+            eligible = True
+            if task['grading'].get('survey_first'):
+                positions = [(item['x'], item['y']) for record in records[:survey_end]
+                             for item in record['world'].get('cargo', []) if item['id'] == cube.id]
+                eligible = (all(visits) and len(positions) == survey_end and
+                            all(math.dist(pos, zone['center_m']) <= .005 for pos in positions))
+            pushed.append(eligible and not _box_in_zone(cube, zone, False))
         if levels > 1:
-            towers_ok = towers_ok and all(_box_in_zone(cube_map[(cell, layer)],
-                                                            scene.zones[f'cell_{cell}'], True)
-                                           for layer in range(levels))
-    final_stop = ending_speed(records) <= .07
+            for layer in range(levels):
+                cube = cube_map[(cell, layer)]
+                towers_ok &= (abs(cube.z - (.02 + .04 * layer)) < .003 and
+                              _box_in_zone(cube, scene.zones[f'cell_{cell}'], True))
+    final_stop = stopped(records, .07)
     finish = robot_in_zone(scene, final['world'], 'finish', False, robot_profile)
     final_leds = _leds(final) == expected_final_leds(task, layout)
     weights = task['grading']['scores']

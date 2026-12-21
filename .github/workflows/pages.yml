@@ -1,0 +1,48 @@
+name: RoboSim Pages
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  pages:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Build RoboSim
+        run: |
+          python web/build.py
+          npm install --prefix "$RUNNER_TEMP/site" --ignore-scripts --no-audit --no-fund \
+            @mujoco/mujoco@3.16.0 pyodide@0.29.3 three@0.180.0 codemirror@5.65.16
+          deps="$RUNNER_TEMP/site/node_modules"
+          cp "$deps"/@mujoco/mujoco/mujoco.{js,wasm} dist/
+          cp "$deps"/pyodide/{pyodide.mjs,pyodide.asm.js,pyodide.asm.wasm,pyodide-lock.json,python_stdlib.zip} dist/
+          cp "$deps"/three/build/three.{core,module}.js dist/
+          mkdir -p dist/jsm/controls
+          cp "$deps"/three/examples/jsm/controls/OrbitControls.js dist/jsm/controls/
+          cp -r "$deps"/codemirror/{lib,theme} dist/
+          mkdir dist/mode
+          cp -r "$deps"/codemirror/mode/python dist/mode/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
+        id: deployment

@@ -28,7 +28,7 @@ class OfficialTasksTests(unittest.TestCase):
         task = self.catalog.get("tasks", task_id)
         robot = self.catalog.get("robots", robot_id)
         arena = ArenaScene(self.catalog.get("arenas", task["arena"]))
-        path = ROOT / task["reference_programs"][robot_id]
+        path = ROOT / task["example_program"]
         spec = importlib.util.spec_from_file_location("reference_program", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -89,7 +89,7 @@ class OfficialTasksTests(unittest.TestCase):
 
     @unittest.skipUnless((ROOT / "solutions").is_dir(), "Requires author solutions")
     def test_reference_programs_for_every_robot(self):
-        for task_id in ("return_after_70",):
+        for task_id in ("cube_delivery_single", "cube_delivery_pair", "cube_delivery_triple"):
             task = self.catalog.get("tasks", task_id)
             self.assertEqual(set(task["reference_programs"]), set(task["robots"]))
             for robot_id in task["robots"]:
@@ -123,11 +123,11 @@ class OfficialTasksTests(unittest.TestCase):
     @unittest.skipUnless((ROOT / "solutions").is_dir(), "Requires author solutions")
     def test_cli_selects_per_robot_reference(self):
         command = [sys.executable, str(ROOT / "scripts/platform.py"), "run", "--robot", "boba",
-                   "--task", "return_after_70", "--engine", "mujoco", "--dry-run"]
+                   "--task", "cube_delivery_single", "--engine", "mujoco", "--dry-run"]
         result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=True)
-        self.assertIn("return_after_70_boba.py", result.stdout)
+        self.assertIn("cube_delivery_single_boba.py", result.stdout)
         self.assertIn("boba.json", result.stdout)
-        self.assertIn("return_field/arena.json", result.stdout)
+        self.assertIn("cube_delivery/arena.json", result.stdout)
 
 
 if __name__ == "__main__":

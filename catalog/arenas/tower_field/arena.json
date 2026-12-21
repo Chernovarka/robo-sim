@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "id": "tower_move_field",
-  "name": "Башня на синем квадрате",
+  "id": "tower_field",
+  "name": "Полигон с двумя синими квадратами",
   "runner": "scene_v1",
   "size_m": [
     2,
@@ -63,25 +63,6 @@
       ]
     }
   ],
-  "lines": [
-    {
-      "id": "stop",
-      "start_m": [
-        0.085,
-        -0.17
-      ],
-      "end_m": [
-        0.085,
-        0.17
-      ],
-      "width_m": 0.014,
-      "color": [
-        0.1,
-        0.1,
-        0.1,
-        1
-      ]
-    }
-  ],
+  "lines": [],
   "obstacles": []
 }

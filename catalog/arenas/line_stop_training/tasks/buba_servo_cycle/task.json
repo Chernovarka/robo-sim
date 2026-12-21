@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "buba_servo_cycle",
-  "name": "Заезд с поворотом рамки",
+  "name": "Вытяните кубик рамкой",
   "arena": "line_stop_training",
   "robots": [
     "buba"
@@ -11,16 +11,16 @@
       "time",
       "line.left",
       "line.right",
-      "servo.angle"
+      "servo.angle",
+      "orientation.yaw"
     ],
     "actions": [
       "drive",
-      "servo",
-      "display"
+      "servo"
     ]
   },
   "runner": "scene_v1",
-  "duration_s": 20.0,
+  "duration_s": 43,
   "start": {
     "x": -1.6,
     "y": 0.0,
@@ -33,6 +33,11 @@
       {
         "id": "start",
         "type": "start_in_zone",
+        "zone": "start_yellow"
+      },
+      {
+        "type": "push_cube",
+        "cargo": "cube",
         "zone": "start_yellow"
       },
       {
@@ -52,6 +57,37 @@
       }
     ]
   },
-  "description": "Проедьте минимум 35 см. Поверните сервопривод так, чтобы разница между его крайними положениями достигла 0,35 радиана. Остановитесь.",
-  "drive_model": "rigid"
+  "description": "Поднимите рамку, заведите её за кубик и опустите. Задним ходом вытяните кубик в жёлтую зону. Освободите кубик и отъедьте.",
+  "drive_model": "rigid",
+  "cargo": [
+    {
+      "id": "cube",
+      "kind": "cube",
+      "center_m": [
+        -0.345,
+        0
+      ],
+      "size_m": 0.04
+    }
+  ],
+  "arena_lines": [
+    {
+      "id": "drop",
+      "start_m": [
+        -1.43,
+        -0.25
+      ],
+      "end_m": [
+        -1.43,
+        0.25
+      ],
+      "width_m": 0.016,
+      "color": [
+        0.16,
+        0.23,
+        0.29,
+        1
+      ]
+    }
+  ]
 }

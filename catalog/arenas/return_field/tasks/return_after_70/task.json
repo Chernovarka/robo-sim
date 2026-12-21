@@ -14,11 +14,11 @@
       "line.right",
       "encoder.left",
       "encoder.right",
-      "orientation.yaw"
+      "orientation.yaw",
+      "distance.front"
     ],
     "actions": [
-      "drive",
-      "display"
+      "drive"
     ]
   },
   "runner": "scene_v1",
@@ -65,10 +65,7 @@
       }
     ]
   },
-  "reference_programs": {
-    "buba": "solutions/return_after_70_buba.py",
-    "boba": "solutions/return_after_70_boba.py"
-  },
   "description": "Полностью пересеките отметку 70, развернитесь примерно на пол-оборота и вернитесь в стартовую зону. В конце робот должен стоять.",
-  "drive_model": "rigid"
+  "drive_model": "rigid",
+  "example_program": "solutions/return_after_70.py"
 }

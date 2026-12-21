@@ -72,13 +72,14 @@ class WarehouseTests(unittest.TestCase):
         servo_angle = 0.0
         interval = .05
         records = []
-        for index in range(int(180 / interval) + 1):
+        for index in range(int(world.task_profile['duration_s'] / interval) + 1):
             current_time = index * interval
             observation = observe(current_time, x, y, yaw, 0.0, left_angle, right_angle,
                                   0.0, 0.0, 0.0, self.mounts, world, servo_rad=servo_angle)
             command = program.step(observation)
             records.append({'time_s': current_time,
-                            'world': {'x': x, 'y': y, 'yaw_rad': yaw},
+                            'world': {'x': x, 'y': y, 'yaw_rad': yaw,
+                                      'cargo': [item.as_dict() for item in world.cargo]},
                             'command': vars(command).copy(),
                             'observation': vars(observation).copy()})
             speed = .0314 * (command.left_wheel_rad_s + command.right_wheel_rad_s) / 2
@@ -124,6 +125,16 @@ class WarehouseTests(unittest.TestCase):
         self.assertTrue(result['success'])
         self.assertEqual(result['maximum_automatic'], 29)
 
+    def test_early_unloading_loses_the_cube_points(self):
+        world, records = self.run_reference('warehouse_height', 10)
+        singles = {item.id for item in world.cargo if world.initial[item.cell] == 1}
+        cube = next(item for item in records[2]['world']['cargo'] if item['id'] in singles)
+        cube['x'] += .01
+        result = grade_warehouse(world.task_profile, world.arena_scene, records,
+                                 'complete', world, self.profile)
+        self.assertEqual(result['score'], 27)
+        self.assertFalse(result['success'])
+
     def test_no_points_for_incorrect_final_signal(self):
         world, records = self.run_reference('warehouse_height', 10)
         records[-1]['command']['leds'] = (False, False, False)
@@ -146,7 +157,8 @@ class WarehouseTests(unittest.TestCase):
 
     def test_warehouse_cli_has_seed_and_engine(self):
         import subprocess
-        command = ["python", str(ROOT / 'scripts/platform.py'), 'run', '--task', 'warehouse_sort',
+        import sys
+        command = [sys.executable, str(ROOT / 'scripts/platform.py'), 'run', '--task', 'warehouse_sort',
                    '--engine', 'mujoco', '--robot', 'buba', '--seed', '123', '--dry-run']
         response = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=True)
         self.assertIn('--seed 123', response.stdout)

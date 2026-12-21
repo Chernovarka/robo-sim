@@ -41,7 +41,6 @@ class Program:
             return
         if robot.read("line.left") or robot.read("line.right"):
             robot.stop()
-            robot.display(f"Пост {self.station + 1}")
             self.waiting = True
             self.depart_at = now + 1.35
         else:

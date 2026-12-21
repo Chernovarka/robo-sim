@@ -11,7 +11,7 @@
         <box size="0.27 0.195 0.01" />
       </geometry>
       <material name="lower_chassis_mat">
-        <color rgba="0.7 0.55 0.36 1" />
+        <color rgba=".11 .16 .21 1" />
       </material>
     </visual>
     <visual name="upper_chassis">
@@ -20,7 +20,7 @@
         <box size="0.26 0.19 0.01" />
       </geometry>
       <material name="upper_chassis_mat">
-        <color rgba="0.7 0.55 0.36 1" />
+        <color rgba=".29 .48 .57 1" />
       </material>
     </visual>
     <collision name="lower_plate_collision">
@@ -66,7 +66,7 @@
       </material>
     </visual>
     <visual name="motor_housing_-1">
-      <origin xyz="-0.014 -0.085 -0.055" rpy="1.5707963267948966 0.0 0.0" />
+      <origin xyz="0 -0.085 -.055" rpy="1.5707963267948966 0.0 0.0" />
       <geometry>
         <cylinder radius="0.018" length="0.038" />
       </geometry>
@@ -75,7 +75,7 @@
       </material>
     </visual>
     <visual name="wheel_axle_-1">
-      <origin xyz="-0.014 -0.109 -0.055" rpy="1.5707963267948966 0.0 0.0" />
+      <origin xyz="0 -0.109 -.055" rpy="1.5707963267948966 0.0 0.0" />
       <geometry>
         <cylinder radius="0.007" length="0.01" />
       </geometry>
@@ -84,7 +84,7 @@
       </material>
     </visual>
     <visual name="motor_housing_1">
-      <origin xyz="-0.014 0.085 -0.055" rpy="1.5707963267948966 0.0 0.0" />
+      <origin xyz="0 0.085 -.055" rpy="1.5707963267948966 0.0 0.0" />
       <geometry>
         <cylinder radius="0.018" length="0.038" />
       </geometry>
@@ -93,7 +93,7 @@
       </material>
     </visual>
     <visual name="wheel_axle_1">
-      <origin xyz="-0.014 0.109 -0.055" rpy="1.5707963267948966 0.0 0.0" />
+      <origin xyz="0 0.109 -.055" rpy="1.5707963267948966 0.0 0.0" />
       <geometry>
         <cylinder radius="0.007" length="0.01" />
       </geometry>
@@ -192,12 +192,12 @@
       </material>
     </visual>
     <visual name="oled_display">
-      <origin xyz="-0.075 0.0 0.0425" />
+      <origin xyz="-.075 0 .049" />
       <geometry>
         <box size="0.048 0.028 0.003" />
       </geometry>
       <material name="oled_display_mat">
-        <color rgba="0.16 0.19 0.22 1" />
+        <color rgba=".035 .095 .14 1" />
       </material>
     </visual>
     <visual name="mast_rail_-1">
@@ -273,14 +273,155 @@
       </material>
     </visual>
     <visual name="lift_drive_housing">
-      <origin xyz="0.125 0 0.257" />
+      <origin xyz=".113 0 .252" />
       <geometry>
-        <box size="0.034 0.040 0.024" />
+        <box size=".034 .046 .042" />
       </geometry>
       <material name="lift_drive_housing_mat">
-        <color rgba="0.16 0.19 0.22 1" />
+        <color rgba=".09 .37 .53 1" />
       </material>
     </visual>
+    <visual name="gearbox_bracket_-1">
+      <origin xyz="0 -0.08 -.034" />
+      <geometry>
+        <box size=".038 .024 .006" />
+      </geometry>
+      <material name="gearbox_bracket_-1_mat">
+        <color rgba=".11 .16 .21 1" />
+      </material>
+    </visual>
+    <visual name="mast_belt_-1">
+      <origin xyz=".147 -0.042 .110" />
+      <geometry>
+        <box size=".005 .009 .296" />
+      </geometry>
+      <material name="mast_belt_-1_mat">
+        <color rgba=".93 .54 .12 1" />
+      </material>
+    </visual>
+    <visual name="belt_clamp_-1">
+      <origin xyz=".152 -0.042 .26" />
+      <geometry>
+        <box size=".008 .014 .012" />
+      </geometry>
+      <material name="belt_clamp_-1_mat">
+        <color rgba=".66 .72 .76 1" />
+      </material>
+    </visual>
+    <collision name="mast_contact_-1_collision">
+      <origin xyz=".142 -0.063 .102" />
+      <geometry>
+        <box size=".018 .02 .312" />
+      </geometry>
+    </collision>
+    <visual name="deck_fastener_-0.1_-1">
+      <origin xyz="-0.1 -0.075 .0425" />
+      <geometry>
+        <cylinder radius=".006" length=".003" />
+      </geometry>
+      <material name="deck_fastener_-0.1_-1_mat">
+        <color rgba=".66 .72 .76 1" />
+      </material>
+    </visual>
+    <visual name="deck_fastener_0.1_-1">
+      <origin xyz="0.1 -0.075 .0425" />
+      <geometry>
+        <cylinder radius=".006" length=".003" />
+      </geometry>
+      <material name="deck_fastener_0.1_-1_mat">
+        <color rgba=".66 .72 .76 1" />
+      </material>
+    </visual>
+    <visual name="gearbox_bracket_1">
+      <origin xyz="0 0.08 -.034" />
+      <geometry>
+        <box size=".038 .024 .006" />
+      </geometry>
+      <material name="gearbox_bracket_1_mat">
+        <color rgba=".11 .16 .21 1" />
+      </material>
+    </visual>
+    <visual name="mast_belt_1">
+      <origin xyz=".147 0.042 .110" />
+      <geometry>
+        <box size=".005 .009 .296" />
+      </geometry>
+      <material name="mast_belt_1_mat">
+        <color rgba=".93 .54 .12 1" />
+      </material>
+    </visual>
+    <visual name="belt_clamp_1">
+      <origin xyz=".152 0.042 .26" />
+      <geometry>
+        <box size=".008 .014 .012" />
+      </geometry>
+      <material name="belt_clamp_1_mat">
+        <color rgba=".66 .72 .76 1" />
+      </material>
+    </visual>
+    <collision name="mast_contact_1_collision">
+      <origin xyz=".142 0.063 .102" />
+      <geometry>
+        <box size=".018 .02 .312" />
+      </geometry>
+    </collision>
+    <visual name="deck_fastener_-0.1_1">
+      <origin xyz="-0.1 0.075 .0425" />
+      <geometry>
+        <cylinder radius=".006" length=".003" />
+      </geometry>
+      <material name="deck_fastener_-0.1_1_mat">
+        <color rgba=".66 .72 .76 1" />
+      </material>
+    </visual>
+    <visual name="deck_fastener_0.1_1">
+      <origin xyz="0.1 0.075 .0425" />
+      <geometry>
+        <cylinder radius=".006" length=".003" />
+      </geometry>
+      <material name="deck_fastener_0.1_1_mat">
+        <color rgba=".66 .72 .76 1" />
+      </material>
+    </visual>
+    <visual name="display_bezel">
+      <origin xyz="-.075 0 .044" />
+      <geometry>
+        <box size=".058 .038 .006" />
+      </geometry>
+      <material name="display_bezel_mat">
+        <color rgba=".11 .16 .21 1" />
+      </material>
+    </visual>
+    <visual name="lift_drive_shaft">
+      <origin xyz=".127 0 .258" rpy="1.57079632679 0 0" />
+      <geometry>
+        <cylinder radius=".006" length=".128" />
+      </geometry>
+      <material name="lift_drive_shaft_mat">
+        <color rgba=".66 .72 .76 1" />
+      </material>
+    </visual>
+    <visual name="lift_motor">
+      <origin xyz=".096 0 .25" rpy="0 1.57079632679 0" />
+      <geometry>
+        <cylinder radius=".014" length=".03" />
+      </geometry>
+      <material name="lift_motor_mat">
+        <color rgba=".66 .72 .76 1" />
+      </material>
+    </visual>
+    <collision name="mast_lower_brace_collision">
+      <origin xyz=".142 0 -.047" />
+      <geometry>
+        <box size=".026 .15 .018" />
+      </geometry>
+    </collision>
+    <collision name="upper_deck_collision">
+      <origin xyz="0 0 .036" />
+      <geometry>
+        <box size=".26 .19 .01" />
+      </geometry>
+    </collision>
   </link>
   <link name="left_wheel">
     <inertial>
@@ -312,6 +453,24 @@
         <cylinder radius="0.05" length="0.027" />
       </geometry>
     </collision>
+    <visual name="left_bearing">
+      <origin xyz="0 0.015 0" rpy="1.57079632679 0 0" />
+      <geometry>
+        <cylinder radius=".018" length=".002" />
+      </geometry>
+      <material name="left_bearing_mat">
+        <color rgba=".11 .16 .21 1" />
+      </material>
+    </visual>
+    <visual name="left_shaft">
+      <origin xyz="0 0.017 0" rpy="1.57079632679 0 0" />
+      <geometry>
+        <cylinder radius=".007" length=".004" />
+      </geometry>
+      <material name="left_shaft_mat">
+        <color rgba=".66 .72 .76 1" />
+      </material>
+    </visual>
   </link>
   <joint name="left_wheel_joint" type="continuous">
     <parent link="base_link" />
@@ -349,6 +508,24 @@
         <cylinder radius="0.05" length="0.027" />
       </geometry>
     </collision>
+    <visual name="right_bearing">
+      <origin xyz="0 -0.015 0" rpy="1.57079632679 0 0" />
+      <geometry>
+        <cylinder radius=".018" length=".002" />
+      </geometry>
+      <material name="right_bearing_mat">
+        <color rgba=".11 .16 .21 1" />
+      </material>
+    </visual>
+    <visual name="right_shaft">
+      <origin xyz="0 -0.017 0" rpy="1.57079632679 0 0" />
+      <geometry>
+        <cylinder radius=".007" length=".004" />
+      </geometry>
+      <material name="right_shaft_mat">
+        <color rgba=".66 .72 .76 1" />
+      </material>
+    </visual>
   </link>
   <joint name="right_wheel_joint" type="continuous">
     <parent link="base_link" />
@@ -458,7 +635,7 @@
         <box size="0.015 0.131 0.108" />
       </geometry>
       <material name="carriage_backplate_mat">
-        <color rgba="0.55 0.6 0.62 1" />
+        <color rgba=".09 .37 .53 1" />
       </material>
     </visual>
     <visual name="carriage_slide_-1">
@@ -476,7 +653,7 @@
         <box size="0.013 0.02 0.064" />
       </geometry>
       <material name="fork_heel_-1_mat">
-        <color rgba="0.55 0.6 0.62 1" />
+        <color rgba=".93 .54 .12 1" />
       </material>
     </visual>
     <visual name="fork_tine_-1">
@@ -485,7 +662,7 @@
         <box size="0.205 0.018 0.01" />
       </geometry>
       <material name="fork_tine_-1_mat">
-        <color rgba="0.55 0.6 0.62 1" />
+        <color rgba=".42 .5 .56 1" />
       </material>
     </visual>
     <visual name="carriage_slide_1">
@@ -503,7 +680,7 @@
         <box size="0.013 0.02 0.064" />
       </geometry>
       <material name="fork_heel_1_mat">
-        <color rgba="0.55 0.6 0.62 1" />
+        <color rgba=".93 .54 .12 1" />
       </material>
     </visual>
     <visual name="fork_tine_1">
@@ -512,7 +689,7 @@
         <box size="0.205 0.018 0.01" />
       </geometry>
       <material name="fork_tine_1_mat">
-        <color rgba="0.55 0.6 0.62 1" />
+        <color rgba=".42 .5 .56 1" />
       </material>
     </visual>
     <collision name="fork_tine_-1_collision">
@@ -540,9 +717,9 @@
       </geometry>
     </collision>
     <collision name="fork_backplate_collision">
-      <origin xyz="0.043 0.0 0.095" />
+      <origin xyz=".014 0 .093" />
       <geometry>
-        <box size="0.01 0.1 0.09" />
+        <box size=".015 .131 .108" />
       </geometry>
     </collision>
     <visual name="carriage_crossbar">
@@ -563,6 +740,30 @@
         <color rgba="0.55 0.60 0.62 1" />
       </material>
     </visual>
+    <visual name="belt_anchor_-1">
+      <origin xyz=".004 -0.042 .107" />
+      <geometry>
+        <box size=".012 .015 .022" />
+      </geometry>
+      <material name="belt_anchor_-1_mat">
+        <color rgba=".93 .54 .12 1" />
+      </material>
+    </visual>
+    <visual name="belt_anchor_1">
+      <origin xyz=".004 0.042 .107" />
+      <geometry>
+        <box size=".012 .015 .022" />
+      </geometry>
+      <material name="belt_anchor_1_mat">
+        <color rgba=".93 .54 .12 1" />
+      </material>
+    </visual>
+    <collision name="fork_mount_collision">
+      <origin xyz=".028 0 .046" />
+      <geometry>
+        <box size=".04 .135 .016" />
+      </geometry>
+    </collision>
   </link>
   <joint name="lift_joint" type="prismatic">
     <parent link="base_link" />

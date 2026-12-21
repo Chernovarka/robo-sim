@@ -18,12 +18,13 @@ FORK_JOINT_Z = -0.095
 
 
 class Cargo:
-    def __init__(self, cargo_id, kind, x, y, z=None, size=CARGO_HEIGHT):
+    def __init__(self, cargo_id, kind, x, y, z=None, size=CARGO_HEIGHT, sliding_friction=None):
         self.id = cargo_id
         self.kind = kind
         self.x = float(x)
         self.y = float(y)
         self.size = size
+        self.sliding_friction = sliding_friction
         self.z = size / 2 if z is None else float(z)
 
     def as_dict(self):
@@ -37,6 +38,8 @@ class Cargo:
 
 
 class TrainingWorld:
+    dynamic_cargo = False
+
     def __init__(self, cargo=None, task="demo"):
         self.task = task
         self.cargo = cargo if cargo is not None else [

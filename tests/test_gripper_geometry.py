@@ -12,6 +12,32 @@ from robo_sim.platform.catalog import Catalog
 
 
 class GripperGeometryTests(unittest.TestCase):
+    def test_spatula_fits_between_stands_and_clears_floor(self):
+        import tempfile
+        from robo_sim.platform.equipment import attach_equipment
+
+        robot = Catalog().get("robots", "buba")
+        with tempfile.TemporaryDirectory() as directory:
+            path = attach_equipment(ROOT / robot["urdf"], ROOT / "catalog/equipment/scoop_tray.xml", directory)
+            model = ET.parse(path)
+        joint = model.find("joint[@name='servo_joint']")
+        pivot = list(map(float, joint.find("origin").get("xyz").split()))
+        for name in ("motor_shaft", "idler_shaft"):
+            origin = model.find(f".//visual[@name='{name}']/origin")
+            self.assertEqual(list(map(float, origin.get("xyz").split()))[::2], pivot[::2])
+        arm = model.find("link[@name='servo_arm']")
+        self.assertEqual({c.get("name") for c in arm.findall("collision")},
+                         {"blade", "heel", "lever", "hub", "axle"})
+        blade = arm.find("collision[@name='blade']")
+        x, y, z = map(float, blade.find("origin").get("xyz").split())
+        length, width, height = map(float, blade.find("geometry/box").get("size").split())
+        self.assertAlmostEqual(pivot[1] + y, 0)
+        self.assertLess(width, .032)
+        angle = float(joint.find("limit").get("upper"))
+        bottom = (robot["start_height_m"] + pivot[2] + (z - height/2) * math.cos(angle)
+                  - (x + length/2) * math.sin(angle))
+        self.assertGreater(bottom, .005)
+
     def test_urdf_scoop_rails_leave_space_for_cube(self):
         urdf = ET.parse(ROOT / 'src/robo_sim/robots/models/buba.urdf').getroot()
         self.assertEqual(urdf.find("./joint[@name='servo_joint']/axis").get('xyz'), '0 1 0')

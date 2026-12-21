@@ -13,7 +13,7 @@ def configure_bullet_view(physics):
     physics.configureDebugVisualizer(physics.COV_ENABLE_RGB_BUFFER_PREVIEW, 0)
     physics.configureDebugVisualizer(physics.COV_ENABLE_DEPTH_BUFFER_PREVIEW, 0)
     physics.configureDebugVisualizer(physics.COV_ENABLE_SEGMENTATION_MARK_PREVIEW, 0)
-    physics.configureDebugVisualizer(lightPosition=[-3, -4, 7], shadowMapIntensity=.35)
+    physics.configureDebugVisualizer(lightPosition=[-.5, 1.2, 7], shadowMapIntensity=.68)
 
 
 class Playback:

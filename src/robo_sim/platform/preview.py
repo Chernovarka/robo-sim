@@ -46,9 +46,9 @@ def render_arena_svg(scene, task=None):
         coords = [pos(*point) for point in points]
         path_data = ' '.join(f'{"M" if index == 0 else "L"}{x},{y}' for index, (x, y) in enumerate(coords))
         data.append(f'<path d="{path_data}" fill="none" stroke="{color_hex(line["color"])}" stroke-width="{max(3,line["width_m"]*scale):.1f}" stroke-linejoin="round" stroke-linecap="round"/>')
-        if not scene.manifest.get('hide_line_names', False):
+        if line.get("label") and not scene.manifest.get("hide_line_names", False):
             ax, ay = coords[0]; bx, by = coords[-1]
-            data.append(f'<text x="{(ax+bx)/2+18:.2f}" y="{min(ay,by)-13:.2f}" font-size="24" font-weight="bold" fill="#202b36">{escape(line["id"].replace("_", " "))}</text>')
+            data.append(f'<text x="{(ax+bx)/2+18:.2f}" y="{min(ay,by)-13:.2f}" font-size="24" font-weight="bold" fill="#202b36">{escape(line["label"])}</text>')
     for obstacle in scene.obstacles.values():
         sx,sy,_=obstacle['size_m'];cx,cy=pos(*obstacle['center_m'])
         data.append(f'<rect x="{cx-sx*scale/2}" y="{cy-sy*scale/2}" width="{sx*scale}" height="{sy*scale}" fill="{color_hex(obstacle["color"])}" stroke="#27313b" stroke-width="2"/>')
@@ -66,7 +66,8 @@ def render_arena_svg(scene, task=None):
         for item in task.get("cargo", []):
             x, y = pos(*item["center_m"][:2])
             side = item["size_m"] * scale
-            data.append(f'<rect x="{x-side/2}" y="{y-side/2}" width="{side}" height="{side}" fill="#ad9671" stroke="#42382c"/>')
+            color = {"blue": "#3066d6", "green": "#2ead4f", "cube": "#f28529"}.get(item["kind"], "#898990")
+            data.append(f'<rect x="{x-side/2}" y="{y-side/2}" width="{side}" height="{side}" fill="{color}" stroke="#42382c"/>')
         start=task['start']
         x,y=pos(start['x'],start['y'])
         data.extend([f'<circle cx="{x}" cy="{y}" r="14" fill="#146a74" stroke="white" stroke-width="3"/>',

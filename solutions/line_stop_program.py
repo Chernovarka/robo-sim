@@ -10,7 +10,5 @@ class Program:
             self.line_found = True
         if self.line_found:
             robot.stop()
-            robot.display("Линия найдена")
         else:
             robot.drive(0.13)
-            robot.display("Ищу линию")

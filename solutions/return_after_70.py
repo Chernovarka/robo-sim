@@ -47,5 +47,3 @@ class Program:
 
         else:
             robot.stop()
-
-        robot.display(self.phase)

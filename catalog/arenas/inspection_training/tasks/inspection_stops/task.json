@@ -17,8 +17,7 @@
       "encoder.right"
     ],
     "actions": [
-      "drive",
-      "display"
+      "drive"
     ]
   },
   "runner": "scene_v1",

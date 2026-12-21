@@ -38,7 +38,12 @@ def distance_to_segment(x, y, start, end):
 
 
 class ArenaScene:
-    def __init__(self, manifest):
+    def __init__(self, manifest, task=None):
+        if task and task.get("arena_setup"):
+            setup = manifest.get("setups", {}).get(task["arena_setup"])
+            if not isinstance(setup, dict) or setup.keys() - {"zones", "lines", "obstacles"}:
+                raise ValueError(f"Invalid setup for arena {manifest['id']}")
+            manifest = {**manifest, **setup}
         self.manifest = manifest
         self.id = manifest["id"]
         self.size = numbers(manifest["size_m"], 2, "size_m")
@@ -54,7 +59,10 @@ class ArenaScene:
         self.obstacles = {}
         identifiers = set()
         for group, target in (("zones", self.zones), ("lines", self.lines), ("obstacles", self.obstacles)):
-            for item in manifest.get(group, []):
+            items = manifest.get(group, [])
+            if group == "lines" and task:
+                items = [*items, *task.get("arena_lines", [])]
+            for item in items:
                 identifier = item["id"]
                 if not isinstance(identifier, str) or not identifier or identifier in identifiers:
                     raise ValueError(f"Invalid or repeated object id: {identifier}")
@@ -100,11 +108,11 @@ class ArenaScene:
                 raise ValueError(f"Obstacle outside arena: {item['id']}")
 
     @classmethod
-    def from_file(cls, path):
+    def from_file(cls, path, task=None):
         manifest = json.loads(Path(path).read_text(encoding="utf-8"))
         if manifest.get("schema_version") != 1 or manifest.get("runner") != "scene_v1":
             raise ValueError("Unsupported arena scene format")
-        return cls(manifest)
+        return cls(manifest, task)
 
     def shapes(self):
         half_x, half_y = self.size[0] / 2, self.size[1] / 2

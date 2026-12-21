@@ -31,7 +31,7 @@ class Delivery:
                 self.phase = "lower"
                 self.since = now
         elif self.phase == "lower":
-            robot.servo(.16)
+            robot.servo(.23)
             if now - self.since > 1.4:
                 self.phase = "retreat"
                 self.since = now

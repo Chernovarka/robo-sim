@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoboSim · Песочница</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="lib/codemirror.css">
+<link rel="stylesheet" href="theme/material-darker.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script src="lib/codemirror.js"></script>
+<script src="mode/python/python.js"></script>
+<header><strong>◈ RoboSim</strong>
+<select aria-label="Задание" id="task"></select>
+<select aria-label="Робот" id="robot"></select>
+<button id="info">Условие и оценка</button>
+<button id="run">▶ Запустить</button>
+<button id="stop" disabled>■ Стоп</button></header>
+<main>
+<section class="editor">
+<nav><button id="mine">Мой код</button><button id="author">Авторское решение</button>
+<button id="copy">В редактор</button></nav>
+<textarea id="code"></textarea>
+<footer>Python · main.py <span id="saved"></span></footer>
+</section>
+<section class="viewer">
+<nav><b>MuJoCo</b><span id="status">Загрузка…</span><button id="home">Общий вид</button></nav>
+<canvas></canvas>
+<footer><button id="reset">↺ Сброс</button><button id="pause" disabled>Пауза</button>
+<select id="speed" aria-label="Скорость"><option value=".5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option><option value="5">×5</option></select>
+<label>Вариант <input id="seed" type="number" value="42" min="0"></label>
+<time></time></footer>
+</section>
+<section class="output"><b id="result">Консоль</b><pre id="log"></pre></section>
+</main>
+<dialog><button id="close">Закрыть</button><article></article></dialog>
+<script type="module" src="app.js"></script>
+</html>

@@ -20,7 +20,6 @@ class BoxReader:
             marker = robot.read("line.left")
             if marker and not self.on_marker:
                 self.bits.append("1" if robot.read("line.right") else "0")
-                robot.display("READ " + "".join(self.bits))
                 self.pause_until = now + .35
             self.on_marker = marker
             if now < self.pause_until:

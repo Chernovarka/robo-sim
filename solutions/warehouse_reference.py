@@ -5,7 +5,8 @@ class WarehouseReference:
     def __init__(self, grade):
         self.grade = grade
         self.phase = 'start'
-        self.index = 0
+        self.route = list(range(10))
+        self.unloading = False
         self.x = -1.0
         self.y = 0.0
         self.last_encoders = None
@@ -19,11 +20,22 @@ class WarehouseReference:
                           (-.30, -.37), (0.0, -.37), (.30, -.37), (.60, -.37)]
         self.push_start_ticks = None
 
+    @property
+    def index(self):
+        return self.route[0] if self.route else 10
+
+    def advance(self, now):
+        self.route.pop(0)
+        if not self.route and self.grade != 9 and not self.unloading:
+            self.unloading = True
+            self.route = [cell for cell in reversed(self.seen) if self.seen[cell] == 1]
+        self._update_phase('travel', now)
+
     def _go(self, robot, target_x, target_y, speed=.15):
         yaw = robot.read('orientation.yaw')
         dx, dy = target_x - self.x, target_y - self.y
         distance = math.hypot(dx, dy)
-        if distance < .012:
+        if distance < (.045 if self.index == 10 else .012):
             robot.stop()
             return True
         desired = math.atan2(dy, dx)
@@ -150,7 +162,11 @@ class WarehouseReference:
             error = distance - self.row_target
             if abs(error) < .004:
                 robot.stop()
-                self._update_phase('scan', now)
+                if self.unloading:
+                    self.push_start_ticks = (robot.read('encoder.left') + robot.read('encoder.right')) / 2
+                    self._update_phase('push', now)
+                else:
+                    self._update_phase('scan', now)
                 self.probes = [False, False, False]
             else:
                 robot.drive(max(-.08, min(.08, 2 * error)))
@@ -181,25 +197,23 @@ class WarehouseReference:
             robot.stop()
             robot.leds(*self._led_for(self.seen[self.index]))
             if now - self.current_phase_start >= .20:
-                if self.seen[self.index] == 1:
+                if self.grade == 9 and self.seen[self.index] == 1:
                     self.push_start_ticks = (robot.read('encoder.left') + robot.read('encoder.right')) / 2
                     self._update_phase('push', now)
                 else:
-                    self.index += 1
-                    self._update_phase('travel', now)
+                    self.advance(now)
             return
 
         if self.phase in ('push', 'reverse'):
             current_ticks = (robot.read('encoder.left') + robot.read('encoder.right')) / 2
             distance = abs(current_ticks - self.push_start_ticks) * 2 * math.pi * .0314 / 360
-            if distance >= (.16 if self.phase == 'push' else .16):
+            if distance >= .108:
                 robot.stop()
                 if self.phase == 'push':
                     self.push_start_ticks = current_ticks
                     self._update_phase('reverse', now)
                 else:
-                    self.index += 1
-                    self._update_phase('travel', now)
+                    self.advance(now)
             else:
                 robot.drive(.08 if self.phase == 'push' else -.08)
             return
@@ -207,4 +221,3 @@ class WarehouseReference:
         if self.phase == 'finished':
             robot.stop()
             robot.leds(*self._final_leds())
-            robot.display('Warehouse complete')

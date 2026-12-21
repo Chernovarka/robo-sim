@@ -23,6 +23,31 @@ class GeometryQualityTests(unittest.TestCase):
         profile = self.catalog.get('robots', robot)
         return profile, ROOT / profile['urdf'], ET.parse(ROOT / profile['urdf']).getroot()
 
+    def test_bullet_keeps_mujoco_colors_on_separate_visual_links(self):
+        from robo_sim.simulators.pybullet_urdf import split_materials
+
+        for name in ("boba", "buba"):
+            _, path, robot = self.model(name)
+            scene = ET.fromstring(make_world(path))
+            expected = {}
+            for link in robot.findall("link"):
+                for i, visual in enumerate(link.findall("visual")):
+                    geom = scene.find(f".//geom[@name='{link.get('name')}_visual_{i}']")
+                    expected[visual.get("name")] = tuple(map(float, geom.get("rgba").split()))
+            split_materials(robot)
+            actual = {}
+            for link in robot.findall("link"):
+                colors = set()
+                for visual in link.findall("visual"):
+                    color = tuple(map(float, visual.find("material/color").get("rgba").split()))
+                    colors.add(color)
+                    actual[visual.get("name")] = color
+                self.assertLessEqual(len(colors), 1)
+                if "_material_" in link.get("name"):
+                    self.assertIsNone(link.find("collision"))
+                    self.assertEqual(float(link.find("inertial/mass").get("value")), 0)
+            self.assertEqual(actual, expected)
+
     def test_buba_uses_supplied_official_mechanical_models(self):
         _, path, robot = self.model('buba')
         visuals = {item.get('name'): item for item in robot.findall('.//visual')}
@@ -146,7 +171,7 @@ class GeometryQualityTests(unittest.TestCase):
             for zone in arena.zones.values():
                 self.assertIn('СТАРТ' if zone['id'].startswith('start') else 'ФИНИШ', picture)
             for line in arena.lines.values():
-                self.assertIn(line['id'].replace('_', ' '), picture)
+                self.assertIn(line['label'], picture)
 
     def test_mujoco_compiles_official_meshes_when_installed(self):
         try:

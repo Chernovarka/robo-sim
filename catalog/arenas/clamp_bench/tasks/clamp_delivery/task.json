@@ -1,13 +1,12 @@
 {
   "id": "clamp_delivery",
-  "name": "Захват и доставка одного кубика",
+  "name": "Толчок в зелёный квадрат",
   "schema_version": 1,
   "arena": "clamp_bench",
   "runner": "scene_v1",
   "robots": [
     "buba"
   ],
-  "equipment": "side_clamp",
   "drive_model": "rigid",
   "requires": {
     "sensors": [
@@ -18,8 +17,7 @@
     ],
     "actions": [
       "drive",
-      "servo",
-      "clamp"
+      "servo"
     ]
   },
   "start": {
@@ -44,7 +42,7 @@
     "type": "all",
     "checks": [
       {
-        "type": "carry_cube",
+        "type": "push_cube",
         "cargo": "cube",
         "zone": "target"
       },
@@ -54,5 +52,5 @@
       }
     ]
   },
-  "description": "Возьмите губками кубик 40 мм. Поднимите его минимум на 10 мм от пола и перевезите минимум на 20 см. Опустите в зелёный квадрат, откройте губки и отъедьте."
+  "description": "Сдвиньте кубик по полу передней рамкой BUBA. Оставьте его целиком в зелёном квадрате, отъедьте и остановитесь."
 }

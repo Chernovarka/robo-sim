@@ -23,6 +23,7 @@ def main():
     preview = sub.add_parser("preview")
     preview.add_argument("--task")
     preview.add_argument("--arena")
+    preview.add_argument("--robot")
     preview.add_argument("--output", type=Path)
     preview.add_argument("--seed", type=int)
     check = sub.add_parser("check")
@@ -63,13 +64,15 @@ def main():
                 parser.error("Specify --task or --arena")
             task_profile = catalog.get("tasks", args.task) if args.task else None
             arena_id = args.arena or task_profile["arena"]
+            if args.robot and task_profile:
+                _, _, task_profile = catalog.check(args.robot, arena_id, args.task)
             arena_profile = catalog.get("arenas", arena_id)
             if task_profile and task_profile["arena"] != arena_id:
                 parser.error("Task and arena do not match")
             if task_profile and ("box_rule" in task_profile or "field_rule" in task_profile):
                 from robo_sim.platform.box_code import box_arena
                 arena_profile, _ = box_arena(arena_profile, task_profile, args.seed if args.seed is not None else 42)
-            scene = ArenaScene(arena_profile)
+            scene = ArenaScene(arena_profile, task_profile)
             if task_profile and task_profile.get('runner') == 'warehouse_v1' and args.seed is not None:
                 task_profile = {**task_profile, 'objects': {**task_profile['objects'], 'seed': args.seed}}
             filename = args.output or ROOT / "data/previews" / f"{arena_id}.svg"

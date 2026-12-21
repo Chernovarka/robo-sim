@@ -1,79 +1,66 @@
-<attachment servo_max_rad=".16" servo_pivot_z_m=".010">
+<attachment servo_max_rad=".23" servo_speed_rad_s=".85" servo_pivot_z_m=".010">
+  <base_geometry>
+    <visual name="idler_shaft">
+      <origin xyz=".098 -.065 .010" rpy="1.57079632679 0 0" />
+      <geometry><cylinder radius=".004" length=".010" /></geometry>
+      <material name="idler_steel"><color rgba=".66 .72 .76 1" /></material>
+    </visual>
+    <visual name="idler_bracket">
+      <origin xyz=".093 -.075 .006" />
+      <geometry><box size=".018 .018 .024" /></geometry>
+      <material name="bearing"><color rgba=".11 .16 .21 1" /></material>
+    </visual>
+  </base_geometry>
   <arm_geometry>
-    <visual name="tray">
-      <origin xyz=".127 -.074 -.022" />
-      <geometry>
-        <box size=".120 .016 .006" />
-      </geometry>
-      <material name="scoop_blue">
-        <color rgba=".13 .44 .59 1" />
-      </material>
+    <inertial>
+      <origin xyz=".035 -.074 -.008" />
+      <mass value=".032" />
+      <inertia ixx=".000032" iyy=".000065" izz=".000092" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual name="blade">
+      <origin xyz=".092 -.074 -.021" />
+      <geometry><box size=".088 .018 .004" /></geometry>
+      <material name="blade_steel"><color rgba=".52 .61 .65 1" /></material>
     </visual>
-    <collision name="tray">
-      <origin xyz=".127 -.074 -.022" />
-      <geometry>
-        <box size=".120 .016 .006" />
-      </geometry>
+    <collision name="blade">
+      <origin xyz=".092 -.074 -.021" />
+      <geometry><box size=".088 .018 .004" /></geometry>
     </collision>
-    <visual name="left_rail">
-      <origin xyz=".105 -.040 -.006" />
-      <geometry>
-        <box size=".155 .006 .027" />
-      </geometry>
-      <material name="scoop_blue">
-        <color rgba=".13 .44 .59 1" />
-      </material>
+    <visual name="heel">
+      <origin xyz=".046 -.074 -.009" />
+      <geometry><box size=".004 .034 .028" /></geometry>
+      <material name="heel_blue"><color rgba=".13 .44 .59 1" /></material>
     </visual>
-    <collision name="left_rail">
-      <origin xyz=".105 -.040 -.006" />
-      <geometry>
-        <box size=".155 .006 .027" />
-      </geometry>
+    <collision name="heel">
+      <origin xyz=".046 -.074 -.009" />
+      <geometry><box size=".004 .034 .028" /></geometry>
     </collision>
-    <visual name="right_rail">
-      <origin xyz=".105 -.108 -.006" />
-      <geometry>
-        <box size=".155 .006 .027" />
-      </geometry>
-      <material name="scoop_blue">
-        <color rgba=".13 .44 .59 1" />
-      </material>
+    <visual name="lever">
+      <origin xyz=".024 -.074 -.003" rpy="0 .24 0" />
+      <geometry><box size=".044 .012 .007" /></geometry>
+      <material name="lever_blue"><color rgba=".13 .44 .59 1" /></material>
     </visual>
-    <collision name="right_rail">
-      <origin xyz=".105 -.108 -.006" />
-      <geometry>
-        <box size=".155 .006 .027" />
-      </geometry>
+    <collision name="lever">
+      <origin xyz=".024 -.074 -.003" rpy="0 .24 0" />
+      <geometry><box size=".044 .012 .007" /></geometry>
     </collision>
-    <visual name="backstop">
-      <origin xyz=".064 -.074 -.002" />
-      <geometry>
-        <box size=".008 .077 .045" />
-      </geometry>
-      <material name="scoop_blue">
-        <color rgba=".13 .44 .59 1" />
-      </material>
+    <visual name="hub">
+      <origin xyz="0 -.074 0" rpy="1.57079632679 0 0" />
+      <geometry><cylinder radius=".008" length=".020" /></geometry>
+      <material name="hub_blue"><color rgba=".13 .44 .59 1" /></material>
     </visual>
-    <collision name="backstop">
-      <origin xyz=".064 -.074 -.002" />
-      <geometry>
-        <box size=".008 .077 .045" />
-      </geometry>
+    <collision name="hub">
+      <origin xyz="0 -.074 0" rpy="1.57079632679 0 0" />
+      <geometry><cylinder radius=".008" length=".020" /></geometry>
     </collision>
-    <visual name="mount">
-      <origin xyz=".031 -.036 .004" />
-      <geometry>
-        <box size=".066 .069 .016" />
-      </geometry>
-      <material name="scoop_blue">
-        <color rgba=".13 .44 .59 1" />
-      </material>
+    <visual name="axle">
+      <origin xyz="0 -.074 0" rpy="1.57079632679 0 0" />
+      <geometry><cylinder radius=".003" length=".120" /></geometry>
+      <material name="axle_steel"><color rgba=".66 .72 .76 1" /></material>
     </visual>
-    <collision name="mount">
-      <origin xyz=".031 -.036 .004" />
-      <geometry>
-        <box size=".066 .069 .016" />
-      </geometry>
+    <collision name="axle">
+      <origin xyz="0 -.074 0" rpy="1.57079632679 0 0" />
+      <geometry><cylinder radius=".003" length=".120" /></geometry>
     </collision>
   </arm_geometry>
 </attachment>
