@@ -105,7 +105,7 @@ def main():
                     command += ["--scene-config", str(catalog.arena_path(arena["id"])),
                                 "--task-config", str(catalog.task_path(task))]
                 selected_program = args.program or task.get("reference_programs", {}).get(robot["id"]) or task.get("example_program")
-                if args.template or (args.program is None and not (ROOT / "solutions").is_dir()):
+                if args.template or (args.program is None and "demo_order" not in task and not (ROOT / "solutions").is_dir()):
                     selected_program = catalog.task_path(task).with_name("template.py")
                 if selected_program:
                     program_path = Path(selected_program)

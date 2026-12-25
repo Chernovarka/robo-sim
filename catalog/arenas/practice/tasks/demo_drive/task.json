@@ -1,0 +1,43 @@
+{
+  "id": "demo_drive",
+  "schema_version": 1,
+  "name": "Вперёд по таймеру",
+  "description": "Проедьте вперёд 30 см и остановитесь на зелёной отметке.",
+  "demo_order": 1,
+  "arena": "practice",
+  "runner": "scene_v1",
+  "drive_model": "rigid",
+  "duration_s": 4,
+  "robots": [
+    "boba",
+    "buba"
+  ],
+  "start": {
+    "x": -0.4,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "requires": {
+    "sensors": [
+      "time"
+    ],
+    "actions": [
+      "drive"
+    ]
+  },
+  "example_program": "catalog/arenas/practice/tasks/demo_drive/example.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "type": "finish_in_zone",
+        "zone": "target"
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.025
+      }
+    ]
+  },
+  "arena_setup": "demo_drive"
+}

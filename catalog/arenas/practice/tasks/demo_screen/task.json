@@ -1,0 +1,45 @@
+{
+  "id": "demo_screen",
+  "schema_version": 1,
+  "name": "Дальномер и экран",
+  "description": "Измерьте расстояние до стены ближним датчиком. Выведите целое число сантиметров, оставаясь на месте.",
+  "demo_order": 7,
+  "arena": "practice",
+  "runner": "scene_v1",
+  "drive_model": "rigid",
+  "duration_s": 4,
+  "robots": [
+    "boba",
+    "buba"
+  ],
+  "start": {
+    "x": 0.25,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "requires": {
+    "sensors": [
+      "distance.near"
+    ],
+    "actions": [
+      "display",
+      "drive"
+    ]
+  },
+  "example_program": "catalog/arenas/practice/tasks/demo_screen/example.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "type": "range_display"
+      },
+      {
+        "type": "stationary"
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.025
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "demo_servo",
+  "schema_version": 1,
+  "name": "Подъём рамки",
+  "description": "Поднимите рамку BUBA до угла −0,55 рад и удерживайте её.",
+  "demo_order": 9,
+  "arena": "practice",
+  "runner": "scene_v1",
+  "drive_model": "rigid",
+  "duration_s": 4,
+  "robots": [
+    "buba"
+  ],
+  "start": {
+    "x": 0,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "requires": {
+    "sensors": [
+      "servo.angle"
+    ],
+    "actions": [
+      "drive",
+      "servo",
+      "display"
+    ]
+  },
+  "example_program": "catalog/arenas/practice/tasks/demo_servo/example.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "type": "final_reading",
+        "id": "servo_rad",
+        "field": "servo_rad",
+        "minimum": -0.6,
+        "maximum": -0.5
+      },
+      {
+        "type": "stationary"
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.025
+      }
+    ]
+  }
+}

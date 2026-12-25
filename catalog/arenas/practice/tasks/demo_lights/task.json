@@ -1,0 +1,62 @@
+{
+  "id": "demo_lights",
+  "schema_version": 1,
+  "name": "Бегущий огонь",
+  "description": "Зажигайте три индикатора BUBA по одному слева направо, меняя свет каждую секунду. Оставьте третий включённым.",
+  "demo_order": 10,
+  "arena": "practice",
+  "runner": "scene_v1",
+  "drive_model": "rigid",
+  "duration_s": 4,
+  "robots": [
+    "buba"
+  ],
+  "start": {
+    "x": 0,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "requires": {
+    "sensors": [
+      "time"
+    ],
+    "actions": [
+      "drive",
+      "leds"
+    ]
+  },
+  "example_program": "catalog/arenas/practice/tasks/demo_lights/example.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "type": "led_sequence",
+        "samples": [
+          [
+            0.5,
+            1
+          ],
+          [
+            1.5,
+            2
+          ],
+          [
+            2.5,
+            3
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      },
+      {
+        "type": "stationary"
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.025
+      }
+    ]
+  }
+}

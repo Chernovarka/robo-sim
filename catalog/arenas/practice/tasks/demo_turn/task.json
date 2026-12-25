@@ -1,0 +1,55 @@
+{
+  "id": "demo_turn",
+  "schema_version": 1,
+  "name": "Поворот на месте",
+  "description": "Повернитесь влево на четверть оборота, оставаясь в зелёном квадрате.",
+  "demo_order": 3,
+  "arena": "practice",
+  "runner": "scene_v1",
+  "drive_model": "rigid",
+  "duration_s": 4,
+  "robots": [
+    "boba",
+    "buba"
+  ],
+  "start": {
+    "x": 0,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "requires": {
+    "sensors": [
+      "orientation.yaw",
+      "orientation.turn_rate"
+    ],
+    "actions": [
+      "drive"
+    ]
+  },
+  "example_program": "catalog/arenas/practice/tasks/demo_turn/example.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "type": "finish_in_zone",
+        "zone": "target"
+      },
+      {
+        "type": "stay_near_start",
+        "radius_m": 0.08
+      },
+      {
+        "type": "final_reading",
+        "id": "yaw_rad",
+        "field": "yaw_rad",
+        "minimum": 1.47,
+        "maximum": 1.67
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.025
+      }
+    ]
+  },
+  "arena_setup": "demo_turn"
+}

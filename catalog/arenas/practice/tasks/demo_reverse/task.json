@@ -1,0 +1,58 @@
+{
+  "id": "demo_reverse",
+  "schema_version": 1,
+  "name": "Один оборот назад",
+  "description": "Сдайте назад на один оборот колёс.",
+  "demo_order": 2,
+  "arena": "practice",
+  "runner": "scene_v1",
+  "drive_model": "rigid",
+  "duration_s": 5,
+  "robots": [
+    "boba",
+    "buba"
+  ],
+  "start": {
+    "x": 0.2,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "requires": {
+    "sensors": [
+      "encoder.left",
+      "encoder.right"
+    ],
+    "actions": [
+      "drive"
+    ]
+  },
+  "example_program": "catalog/arenas/practice/tasks/demo_reverse/example.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "type": "final_reading",
+        "id": "left_encoder_ticks",
+        "field": "left_encoder_ticks",
+        "minimum": -390,
+        "maximum": -340
+      },
+      {
+        "type": "final_reading",
+        "id": "right_encoder_ticks",
+        "field": "right_encoder_ticks",
+        "minimum": -390,
+        "maximum": -340
+      },
+      {
+        "type": "finish_in_zone",
+        "zone": "target"
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.025
+      }
+    ]
+  },
+  "arena_setup": "demo_reverse"
+}

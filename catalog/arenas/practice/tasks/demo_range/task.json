@@ -1,0 +1,45 @@
+{
+  "id": "demo_range",
+  "schema_version": 1,
+  "name": "Дистанция до стены",
+  "description": "Подъедьте к стене так, чтобы передний дальномер показывал 55 см.",
+  "demo_order": 5,
+  "arena": "practice",
+  "runner": "scene_v1",
+  "drive_model": "rigid",
+  "duration_s": 7,
+  "robots": [
+    "boba",
+    "buba"
+  ],
+  "start": {
+    "x": -0.18,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "requires": {
+    "sensors": [
+      "distance.front"
+    ],
+    "actions": [
+      "drive"
+    ]
+  },
+  "example_program": "catalog/arenas/practice/tasks/demo_range/example.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "type": "final_reading",
+        "id": "ultrasonic_m",
+        "field": "ultrasonic_m",
+        "minimum": 0.52,
+        "maximum": 0.58
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.025
+      }
+    ]
+  }
+}

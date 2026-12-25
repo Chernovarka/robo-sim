@@ -1,0 +1,49 @@
+{
+  "id": "demo_lift",
+  "schema_version": 1,
+  "name": "Подъём вил",
+  "description": "Поднимите вилы BOBA на 10 см и удерживайте их.",
+  "demo_order": 8,
+  "arena": "practice",
+  "runner": "scene_v1",
+  "drive_model": "rigid",
+  "duration_s": 4,
+  "robots": [
+    "boba"
+  ],
+  "start": {
+    "x": 0,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "requires": {
+    "sensors": [
+      "lift.height"
+    ],
+    "actions": [
+      "drive",
+      "lift",
+      "display"
+    ]
+  },
+  "example_program": "catalog/arenas/practice/tasks/demo_lift/example.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "type": "final_reading",
+        "id": "lift_m",
+        "field": "lift_m",
+        "minimum": 0.09,
+        "maximum": 0.11
+      },
+      {
+        "type": "stationary"
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.025
+      }
+    ]
+  }
+}

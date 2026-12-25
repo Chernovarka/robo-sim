@@ -1,7 +1,14 @@
 import math
 
 
-RULE_KINDS = {"reverse_parking", "push_cube", "unload_forks", "tower_state", "carry_cube", "cargo_untouched", "box_answer", "answer_bay", "start_in_zone", "finish_in_zone", "start_fully_in_zone", "finish_intersects_zone", "zone_sequence", "line_observed", "robot_near_line", "robot_stopped", "distance_traveled", "servo_range", "cross_line_fully", "turn_after_cross"}
+RULE_KINDS = {
+    "final_reading", "range_display", "screen_text", "stationary", "led_sequence",
+    "stay_near_start", "arc_distance", "reverse_parking", "push_cube", "unload_forks",
+    "tower_state", "carry_cube", "cargo_untouched", "box_answer", "answer_bay",
+    "start_in_zone", "finish_in_zone", "start_fully_in_zone", "finish_intersects_zone",
+    "zone_sequence", "line_observed", "robot_near_line", "robot_stopped",
+    "distance_traveled", "servo_range", "cross_line_fully", "turn_after_cross",
+}
 
 
 def validate_grading(task, arena):
@@ -37,6 +44,18 @@ def validate_grading(task, arena):
         boxes.append((item["id"], x, y, z, half))
     for check in checks:
         kind = check.get("type")
+        if kind == "stay_near_start" and not check.get("radius_m", 0) > 0:
+            raise ValueError("Missing or invalid start radius")
+        if kind == "arc_distance" and min(check.get("min_distance_m", 0), check.get("min_turn_rate", 0)) <= 0:
+            raise ValueError("Missing or invalid arc parameters")
+        if kind == "screen_text" and not isinstance(check.get("value"), str):
+            raise ValueError("Missing expected display text")
+        if kind == "final_reading" and (not check.get("field") or
+                                        not check.get("minimum", math.inf) <= check.get("maximum", -math.inf)):
+            raise ValueError("Invalid sensor range")
+        if kind == "led_sequence" and (not check.get("samples") or any(
+                not 0 <= t <= task["duration_s"] or index not in (1, 2, 3) for t, index in check["samples"])):
+            raise ValueError("Invalid indicator sequence")
         if kind not in RULE_KINDS:
             raise ValueError(f"Unsupported grading check: {kind}")
         if kind in ("reverse_parking", "start_in_zone", "finish_in_zone", "start_fully_in_zone", "finish_intersects_zone") and check.get("zone") not in arena.zones:
@@ -199,7 +218,36 @@ def grade_task(task, arena, records, status, mounts, robot_profile=None):
         label = check.get("id", kind)
         if label in results:
             raise ValueError(f"Repeated grading check id: {label}")
-        if kind == "start_in_zone":
+        if kind == "final_reading":
+            value = final["observation"].get(check["field"])
+            passed = value is not None and check["minimum"] <= value <= check["maximum"]
+        elif kind == "stay_near_start":
+            x, y = first["world"]["x"], first["world"]["y"]
+            passed = all(math.hypot(r["world"]["x"] - x, r["world"]["y"] - y) <= check["radius_m"]
+                         for r in records)
+        elif kind == "arc_distance":
+            length = sum(math.hypot(b["world"]["x"] - a["world"]["x"], b["world"]["y"] - a["world"]["y"])
+                         for a, b in zip(records, records[1:])
+                         if b["observation"]["yaw_rate_rad_s"] > check["min_turn_rate"])
+            passed = length >= check["min_distance_m"]
+        elif kind == "stationary":
+            passed = traveled_distance(records) <= .02
+        elif kind == "screen_text":
+            passed = final["display"] == check["value"]
+        elif kind == "range_display":
+            distance = final["observation"]["infrared_m"]
+            text = final["display"]
+            passed = (distance is not None and text.isdecimal() and
+                      abs(int(text) - round(distance * 100)) <= 1)
+        elif kind == "led_sequence":
+            passed = True
+            for t, index in check["samples"]:
+                sample = min(records, key=lambda record: abs(record["time_s"] - t))
+                if abs(sample["time_s"] - t) > .026 or list(sample["command"]["leds"]) != [
+                        i == index for i in (1, 2, 3)]:
+                    passed = False
+                    break
+        elif kind == "start_in_zone":
             passed = arena.point_in_zone(first["world"]["x"], first["world"]["y"], check["zone"])
         elif kind == "finish_in_zone":
             passed = arena.point_in_zone(final["world"]["x"], final["world"]["y"], check["zone"])

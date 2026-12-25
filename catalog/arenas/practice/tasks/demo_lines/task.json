@@ -1,0 +1,60 @@
+{
+  "id": "demo_lines",
+  "schema_version": 1,
+  "name": "Счёт полос",
+  "description": "Проедьте через две полосы. Выведите их количество на экран и остановитесь между второй полосой и стеной.",
+  "demo_order": 6,
+  "arena": "practice",
+  "runner": "scene_v1",
+  "drive_model": "rigid",
+  "duration_s": 7,
+  "robots": [
+    "boba",
+    "buba"
+  ],
+  "start": {
+    "x": -0.57,
+    "y": 0,
+    "yaw_rad": 0
+  },
+  "requires": {
+    "sensors": [
+      "line.left",
+      "line.right",
+      "time"
+    ],
+    "actions": [
+      "drive",
+      "display"
+    ]
+  },
+  "example_program": "catalog/arenas/practice/tasks/demo_lines/example.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "type": "line_observed",
+        "line": "first_mark",
+        "id": "first_mark"
+      },
+      {
+        "type": "line_observed",
+        "line": "second_mark",
+        "id": "second_mark"
+      },
+      {
+        "type": "finish_in_zone",
+        "zone": "target"
+      },
+      {
+        "type": "screen_text",
+        "value": "2"
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.025
+      }
+    ]
+  },
+  "arena_setup": "demo_lines"
+}

@@ -23,7 +23,10 @@ class Catalog:
             raise ValueError(f"Unknown catalog kind: {kind}")
         patterns = {"arenas": "arenas/*/arena.json", "tasks": "arenas/*/tasks/*/task.json"}
         paths = self.directory.glob(patterns.get(kind, f"{kind}/*.json"))
-        return sorted((self._read(path) for path in paths), key=lambda item: item["id"])
+        items = [self._read(path) for path in paths]
+        if kind == "tasks":
+            return sorted(items, key=lambda item: (item.get("demo_order", math.inf), item["id"]))
+        return sorted(items, key=lambda item: item["id"])
 
     def arena_path(self, arena_id):
         return self.directory / "arenas" / arena_id / "arena.json"
@@ -42,6 +45,8 @@ class Catalog:
         expected = path.parent.name if path.name in ("task.json", "arena.json") else path.stem
         if not isinstance(item, dict) or item.get("id") != expected:
             raise ValueError(f"Invalid manifest id: {path}")
+        if "demo_order" in item and (type(item["demo_order"]) is not int or item["demo_order"] < 1):
+            raise ValueError(f"Invalid demonstration order: {path}")
         if path.name == "task.json" and item.get("arena") != path.parents[2].name:
             raise ValueError(f"Task is stored under the wrong arena: {path}")
         if item.get("schema_version") != 1:
@@ -99,7 +104,12 @@ class Catalog:
             references = task.get("reference_programs", {})
             if references and set(references) != set(task["robots"]):
                 raise ValueError(f"Every robot requires a reference program: {task['id']}")
-            if (ROOT / "solutions").is_dir():
+            if "demo_order" in task:
+                example = self.task_path(task).with_name("example.py")
+                expected = Path("catalog") / example.relative_to(self.directory)
+                if not example.is_file() or task.get("example_program") != expected.as_posix():
+                    raise ValueError(f"Missing demo program: {task['id']}")
+            elif (ROOT / "solutions").is_dir():
                 paths = list(references.values())
                 if task.get("example_program"):
                     paths.append(task["example_program"])

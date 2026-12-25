@@ -1,17 +1,23 @@
 import {loadPyodide} from './pyodide.mjs'
 import init from './mujoco.js'
 
-async function run({task, robot, code, seed, preview}) {
+async function run({task, robot, code, seed}) {
   const [mj, py, zip] = await Promise.all([
     init(), loadPyodide(),
     fetch('./runtime.zip').then(r => r.arrayBuffer())
   ])
-  let model, data, ticks = 0
+  let model, data, base, ticks = 0, panel = {}
   const fs = new mj.MjVFS()
   function frame() {
-    postMessage({time: data.time, positions: data.geom_xpos.slice(), rotations: data.geom_xmat.slice()})
+    const positions = data.geom_xpos.slice(), rotations = data.geom_xmat.slice()
+    postMessage({time:data.time, positions, rotations, panel, robotPosition:data.xpos.slice(base*3,base*3+3),
+                 robotRotation:data.xmat.slice(base*9,base*9+9)}, [positions.buffer, rotations.buffer])
   }
   self.physics = {
+    update(json) {
+      panel = JSON.parse(json)
+      frame()
+    },
     asset(name, bytes) { fs.addBuffer(name, bytes) },
     load(xml) {
       model = mj.MjModel.from_xml_string(xml, fs)
@@ -30,12 +36,12 @@ async function run({task, robot, code, seed, preview}) {
         }
         objects.push(obj)
       }
-      postMessage({objects})
+      base = model.body("base_link").id
+      postMessage({objects, lamps:task.variants[robot].leds ? this.lamps : []})
       return model
     },
     forward() {
       mj.mj_forward(model, data)
-      frame()
     },
     contacts() {
       const list = data.contact, result = []
@@ -49,7 +55,7 @@ async function run({task, robot, code, seed, preview}) {
     },
     step(n) {
       for (let i = 0; i < n; i++) mj.mj_step(model, data)
-      if (++ticks % 5 === 0) frame()
+      if (++ticks % 10 === 5) frame()
     }
   }
   let lines = 0
@@ -66,10 +72,19 @@ sys.path[:0] = ['.', 'scripts/robot_demo']
 sys.argv = args.to_py()
 import train
 train.print = lambda *args: None
+from js import physics
+from pyodide.ffi import to_js
+physics.lamps = to_js(train.LED_POSITIONS)
+record = train.make_record
+def capture(*args):
+    sample = record(*args)
+    physics.update(json.dumps(dict(display=sample["display"], leds=sample["command"]["leds"],
+                                   readings=sample["observation"])))
+    return sample
+train.make_record = capture
 train.main()
 report = json.load(open('result.json'))
-json.dumps(dict(grade=report['grade'], display=report['display'],
-                leds=report['history'][-1]['command'].get('leds')))
+json.dumps(dict(grade=report["grade"]))
 `)
   postMessage(JSON.parse(result))
 }

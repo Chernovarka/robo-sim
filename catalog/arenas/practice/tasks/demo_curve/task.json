@@ -1,0 +1,57 @@
+{
+  "id": "demo_curve",
+  "schema_version": 1,
+  "name": "Движение по дуге",
+  "description": "Проедьте по дуге в зелёный квадрат и остановитесь лицом к дальней стене.",
+  "demo_order": 4,
+  "arena": "practice",
+  "runner": "scene_v1",
+  "drive_model": "rigid",
+  "duration_s": 5,
+  "robots": [
+    "boba",
+    "buba"
+  ],
+  "start": {
+    "x": -0.3,
+    "y": -0.28,
+    "yaw_rad": 0
+  },
+  "requires": {
+    "sensors": [
+      "orientation.yaw",
+      "wheel.left_speed",
+      "wheel.right_speed"
+    ],
+    "actions": [
+      "drive"
+    ]
+  },
+  "example_program": "catalog/arenas/practice/tasks/demo_curve/example.py",
+  "grading": {
+    "type": "all",
+    "checks": [
+      {
+        "type": "finish_in_zone",
+        "zone": "target"
+      },
+      {
+        "type": "arc_distance",
+        "min_distance_m": 0.25,
+        "min_turn_rate": 0.25
+      },
+      {
+        "type": "final_reading",
+        "id": "yaw_rad",
+        "field": "yaw_rad",
+        "minimum": 1.42,
+        "maximum": 1.72
+      },
+      {
+        "type": "robot_stopped",
+        "max_speed_m_s": 0.025
+      }
+    ]
+  },
+  "arena_setup": "demo_curve"
+}

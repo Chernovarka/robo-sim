@@ -2,6 +2,21 @@
 
 Выберите задачу по навыку и роботу. По ссылке открываются условия, правила оценки и запуск шаблона.
 
+## Демонстрации с примерами
+
+| Упражнение | Роботы |
+|---|---|
+| [Вперёд по таймеру](../catalog/arenas/practice/tasks/demo_drive/README.md) | BOBA, BUBA |
+| [Один оборот назад](../catalog/arenas/practice/tasks/demo_reverse/README.md) | BOBA, BUBA |
+| [Поворот на месте](../catalog/arenas/practice/tasks/demo_turn/README.md) | BOBA, BUBA |
+| [Движение по дуге](../catalog/arenas/practice/tasks/demo_curve/README.md) | BOBA, BUBA |
+| [Дистанция до стены](../catalog/arenas/practice/tasks/demo_range/README.md) | BOBA, BUBA |
+| [Счёт полос](../catalog/arenas/practice/tasks/demo_lines/README.md) | BOBA, BUBA |
+| [Дальномер и экран](../catalog/arenas/practice/tasks/demo_screen/README.md) | BOBA, BUBA |
+| [Подъём вил](../catalog/arenas/practice/tasks/demo_lift/README.md) | BOBA |
+| [Подъём рамки](../catalog/arenas/practice/tasks/demo_servo/README.md) | BUBA |
+| [Бегущий огонь](../catalog/arenas/practice/tasks/demo_lights/README.md) | BUBA |
+
 ## Грузы и механизмы
 
 Доставка зелёных кубиков представлена в трёх вариантах одной задачи. Один рейс проверяет подхват и разгрузку. Для нескольких рейсов понадобятся переходы между рядами и повторное выравнивание.

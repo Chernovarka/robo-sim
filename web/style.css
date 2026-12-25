@@ -1,30 +1,121 @@
 *{box-sizing:border-box}
-:root{color-scheme:dark;font:14px system-ui;color:#e2e8f0;background:#0d1119;--edge:#2a3240;--mint:#62e4bc}
-body{margin:0;padding:0 16px 16px}
-header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header{min-height:76px;padding:12px 0}
-strong{font-size:22px;letter-spacing:-.7px;color:var(--mint);margin-right:16px}
-main{display:grid;grid-template-columns:minmax(0, 42fr) minmax(0,58fr);grid-template-rows:minmax(420px,1fr) 145px;gap:12px;height:calc(100dvh - 92px)}
-section,dialog{border:1px solid var(--edge);background:#171e29;border-radius:13px;overflow:hidden}
-section:not(.output){display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-nav,footer{padding:10px 14px;color:#acbbcf;min-height:56px}
+[hidden]{display:none!important}
+:root{
+  color-scheme:dark;font:14px system-ui,sans-serif;
+  --bg:#0e0e10;--panel:#1a1a1c;--control:#262629;--edge:#343438;
+  --ink:#f3f3f4;--muted:#b1b1b8;--accent:#ff8b38;--accent-bg:#38271c;
+  --canvas:#303034;--editor:#1f1f1f;--code:#ccc;--line:#292929;
+  --keyword:#c586c0;--blue:#569cd6;--name:#9cdcfe;--func:#dcdcaa;
+  --comment:#6a9955;--string:#ce9178;--num:#b5cea8;--class:#4ec9b0;
+}
+:root.light{
+  color-scheme:light;--bg:#eeeef0;--panel:#fff;--control:#f5f5f6;--edge:#dcdce1;
+  --ink:#1d1d22;--muted:#585860;--accent:#ad4600;--accent-bg:#fff0df;
+  --canvas:#c9cbd0;--editor:#fff;--code:#242424;--line:#f4f4f4;
+  --keyword:#af00db;--blue:#0000ff;--name:#001080;--func:#795e26;
+  --comment:#008000;--string:#a31515;--num:#098658;--class:#267f99;
+}
+body{margin:0;padding:0 16px 16px;background:var(--bg);color:var(--ink);height:100dvh;display:flex;flex-direction:column}
+header,nav,footer,.readout,.heading,strong,#task{display:flex;align-items:center;gap:10px}
+header{padding:16px 0;flex-wrap:wrap}
+strong{font-size:23px;letter-spacing:-.9px;gap:0;margin-right:20px}
+strong span,.active,b{color:var(--accent)}
+strong svg{margin-right:9px}
+button,input{font:inherit;color:var(--ink);background:var(--control);border:1px solid var(--edge);border-radius:8px;padding:9px 13px;max-width:100%}
+button{cursor:pointer;transition:background .12s}
+button:hover:enabled,.active{background:var(--accent-bg);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent)}
+#task{width:min(34vw,420px);justify-content:space-between;font-weight:550}
+#task span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#task svg{flex:none}
+#theme{margin-left:auto;font:25px/1 system-ui;width:40px;height:40px;padding:0}
+#run{background:#ff862e;color:#17120e;font-weight:700;border-color:#ff862e}
+#run:hover{background:#ffa55e}
+main{display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);grid-template-rows:minmax(420px,1fr) 171px;gap:12px;flex:1}
+section,dialog{border:1px solid var(--edge);background:var(--panel);border-radius:12px;overflow:hidden}
+.editor,.viewer{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+nav,footer{padding:10px 14px;min-height:56px;gap:8px;flex-wrap:wrap}
 nav{border-bottom:1px solid var(--edge)}
-footer{border-top:1px solid var(--edge);font-size:13px}
-button,select,input{border:1px solid #384458;background:#212b3a;border-radius:8px;padding:9px 12px;font:inherit;color:#eff6ff;max-width:100%}
-button,select{cursor:pointer}
-button:hover,select:hover{border-color:var(--mint)}
-button:disabled{opacity:.45;cursor:default}
-.active,#result,b{color:var(--mint)}
-.active{background:#183b39;border-color:#32685f}
-#run,#copy,#saved,#home,time{margin-left:auto}
-#run{background:var(--mint);color:#08231e;font-weight:700}
-input{width:78px}
-.CodeMirror{height:100%;font:15px/1.65 monospace;padding:10px 0}
-.cm-s-material-darker.CodeMirror,.cm-s-material-darker .CodeMirror-gutters{background:#131923}
-canvas{width:100%;height:100%;background:radial-gradient(ellipse,#40536a,#202b3b)}
-.output{grid-column:1/-1;overflow:auto;padding:14px 18px}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b9cae1}
-dialog{max-width:min(720px,94vw);padding:28px;overflow:auto;line-height:1.65}
-dialog::backdrop{background:#060a13bb}
+footer{border-top:1px solid var(--edge);font-size:13px;color:var(--muted)}
+nav button,footer button{padding:7px 10px}
+#template,#copy,#camera,#help,time,#leds,.heading button{margin-left:auto}
+#status,#saved{font-size:12px;color:var(--muted)}
+#saved{max-width:145px}
+.switch{display:flex;padding:3px;gap:3px;background:var(--bg);border-radius:8px}
+.switch button{padding:5px 9px;border-radius:6px;border-color:transparent;background:none;font-weight:600;color:var(--muted)}
+.switch .active{color:var(--accent);background:var(--accent-bg)}
+#speed button{padding:5px 7px}
+time,#sensors,output{font-variant-numeric:tabular-nums}
+canvas{width:100%;height:100%;background:radial-gradient(ellipse,var(--canvas),var(--panel) 110%)}
+.output,.instruments{padding:15px 18px;overflow:auto}
+pre,output{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+pre{color:var(--muted)}
+output{font-family:monospace}
+#leds{display:flex;gap:7px}
+#leds i{width:12px;height:12px;border-radius:50%;background:#515156}
+#leds .on{background:#ffae0a;box-shadow:0 0 8px #ffae0a99}
+#sensors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 18px;border-top:1px solid var(--edge);margin-top:11px;padding-top:10px;font-size:12px}
+#sensors div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;color:var(--muted)}
+#sensors span{color:var(--ink)}
+dialog{width:min(650px,95vw);max-height:86dvh;overflow:auto;padding:24px;color:var(--ink);line-height:1.6}
+dialog::backdrop{background:#0009}
 #close{float:right}
-@media(max-width:900px){main{display:flex;flex-direction:column;height:auto}section:not(.output){height:490px}.output{min-height:120px}#run{margin:0}}
+#library[open]{display:flex;flex-direction:column;gap:12px}
+.heading h2{margin:0}
+.heading button{padding:0 10px;font-size:22px}
+#choices{overflow:auto;overscroll-behavior:contain}
+#choices h3{margin:10px;font-size:14px;color:var(--accent)}
+#choices button{display:flex;text-align:left;width:100%;background:transparent;justify-content:space-between;gap:14px;border:0}
+#choices button:hover,#choices .active{background:var(--accent-bg)}
+#choices small{color:var(--muted);white-space:nowrap}
+#search{width:100%}
+.CodeMirror{height:100%;font:14px/1.6 'Cascadia Code',Consolas,monospace;padding:10px 0}
+.cm-s-robosim.CodeMirror,.cm-s-robosim .CodeMirror-gutters{background:var(--editor);color:var(--code);border:none}
+.cm-s-robosim .CodeMirror-linenumber{color:#858585;padding:0 13px}
+.cm-s-robosim .CodeMirror-cursor{border-color:var(--ink)}
+.cm-s-robosim .CodeMirror-selected,.cm-s-robosim.CodeMirror-focused .CodeMirror-selected{background:#458de44d}
+.cm-s-robosim .cm-keyword{color:var(--keyword)}
+.cm-s-robosim :is(.cm-atom,.cm-builtin,.cm-definition,.cm-self){color:var(--blue)}
+.cm-s-robosim :is(.cm-variable,.cm-variable-2,.cm-property){color:var(--name)}
+.cm-s-robosim :is(.cm-def,.cm-call){color:var(--func)}
+.cm-s-robosim .cm-classname{color:var(--class)}
+.cm-s-robosim .cm-comment{color:var(--comment)}
+.cm-s-robosim .cm-string{color:var(--string)}
+.cm-s-robosim .cm-number{color:var(--num)}
+@media(max-width:1100px){
+  #sensors{grid-template-columns:repeat(2,minmax(0,1fr))}
+  main{grid-template-rows:minmax(430px,1fr) 220px}
+  strong{margin-right:0}
+}
+@media(max-width:950px){
+  body{height:auto;padding:0 8px 8px}
+  header{gap:7px}
+  #task{width:100%;order:1}
+  #info{order:2}
+  main{display:flex;flex-direction:column}
+  .editor,.viewer{height:500px}
+  .output{min-height:105px;max-height:240px}
+  nav,footer{padding:8px}
+  .CodeMirror{font-size:13px}
+}
+@media(max-width:520px){
+  strong{font-size:17px}
+  strong svg{width:24px;margin-right:4px}
+  header button{padding:8px;font-size:12px}
+  #theme{height:32px;width:32px}
+  #sensors{gap:7px 12px}
+  dialog{padding:14px}
+}
+article{white-space:pre-line;overflow-wrap:anywhere}
+article h3:first-child{margin-top:0}
+#choices{flex:1 1 auto;min-height:0}
+#choices small{font-size:11px}
+main,.editor,.viewer{min-height:0;min-width:0}
+.CodeMirror,canvas{contain:size;min-width:0;min-height:0}
+@media(min-width:951px){
+  main{flex:1 0 0;min-height:603px}
+}
+@media(min-width:951px) and (max-width:1100px){
+  main{min-height:662px}
+}

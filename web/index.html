@@ -1,38 +1,62 @@
 <!doctype html>
 <html lang="ru">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RoboSim · Песочница</title>
+<title>RoboSim · Тренажёр</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="lib/codemirror.css">
-<link rel="stylesheet" href="theme/material-darker.css">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 <script src="lib/codemirror.js"></script>
 <script src="mode/python/python.js"></script>
-<header><strong>◈ RoboSim</strong>
-<select aria-label="Задание" id="task"></select>
-<select aria-label="Робот" id="robot"></select>
-<button id="info">Условие и оценка</button>
-<button id="run">▶ Запустить</button>
-<button id="stop" disabled>■ Стоп</button></header>
+</head>
+<body>
+<header>
+  <strong><svg width="35" height="38" viewBox="0 0 34 38" aria-hidden="true">
+    <path d="M17 1 33 10 17 19 1 10Z" fill="#96989d"/>
+    <path d="M1 10 17 19V37L1 28Z" fill="#56585e"/>
+    <path d="M33 10 17 19V37L33 28Z" fill="#36373b"/>
+    <path d="M1 10 17 19 33 10M17 19V37" fill="none" stroke="#babbbf" stroke-width=".8"/>
+  </svg>Robo<span>Sim</span></strong>
+  <button id="task" aria-haspopup="dialog"><span>Задания</span><svg width="16" height="12" viewBox="0 0 16 12"><path d="m2 3 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+  <button id="info">Условие и оценка</button>
+  <button id="theme" aria-label="Сменить тему">☼</button>
+  <button id="run">▶　Запустить</button>
+  <button id="stop" disabled>■　Стоп</button>
+</header>
 <main>
 <section class="editor">
-<nav><button id="mine">Мой код</button><button id="author">Авторское решение</button>
-<button id="copy">В редактор</button></nav>
-<textarea id="code"></textarea>
-<footer>Python · main.py <span id="saved"></span></footer>
+  <nav><button id="mine">Редактор</button><button id="author" hidden>Пример</button>
+    <button id="template" hidden>Вернуть шаблон</button>
+    <button id="copy" hidden>В редактор</button></nav>
+  <textarea id="code"></textarea>
+  <footer><b>Python</b> main.py <span id="saved"></span><button id="help">Команды робота</button></footer>
 </section>
 <section class="viewer">
-<nav><b>MuJoCo</b><span id="status">Загрузка…</span><button id="home">Общий вид</button></nav>
-<canvas></canvas>
-<footer><button id="reset">↺ Сброс</button><button id="pause" disabled>Пауза</button>
-<select id="speed" aria-label="Скорость"><option value=".5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option><option value="5">×5</option></select>
-<label>Вариант <input id="seed" type="number" value="42" min="0"></label>
-<time></time></footer>
+  <nav><div id="robots" class="switch" aria-label="Робот"></div>
+    <span id="status" role="status">Загрузка…</span>
+    <button id="shuffle" hidden title="Изменить расстановку и вернуть робота на старт">Новая расстановка</button>
+    <button id="camera">К роботу</button>
+  </nav>
+  <canvas></canvas>
+  <footer><button id="reset">↺ Сброс</button><button id="pause" disabled>Пауза</button>
+    <div id="speed" class="switch" aria-label="Скорость воспроизведения"></div>
+    <time></time>
+  </footer>
 </section>
 <section class="output"><b id="result">Консоль</b><pre id="log"></pre></section>
+<section class="instruments">
+  <div class="readout"><b>Экран</b><output id="display"></output><div id="leds" aria-label="Индикаторы BUBA"><i></i><i></i><i></i></div></div>
+  <div id="sensors"></div>
+</section>
 </main>
-<dialog><button id="close">Закрыть</button><article></article></dialog>
+<dialog id="library" aria-label="Задания">
+  <div class="heading"><h2>Задания</h2><button aria-label="Закрыть">×</button></div>
+  <input type="search" placeholder="Поиск по названию или роботу" id="search" autofocus>
+  <div id="choices"></div>
+</dialog>
+<dialog id="details"><button id="close">Закрыть</button><article></article></dialog>
 <script type="module" src="app.js"></script>
+</body>
 </html>

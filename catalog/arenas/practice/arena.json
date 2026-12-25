@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "id": "practice",
+  "name": "Испытательный стенд",
+  "runner": "scene_v1",
+  "size_m": [
+    1.8,
+    1.5
+  ],
+  "walls": {
+    "height_m": 0.2,
+    "thickness_m": 0.035,
+    "color": [
+      0.3,
+      0.33,
+      0.36,
+      1
+    ]
+  },
+  "setups": {
+    "demo_drive": {
+      "zones": [
+        {
+          "id": "target",
+          "label": "Цель",
+          "shape": "rectangle",
+          "center_m": [
+            -0.1,
+            0
+          ],
+          "size_m": [
+            0.12,
+            0.32
+          ],
+          "color": [
+            0.25,
+            0.72,
+            0.49,
+            1
+          ]
+        }
+      ]
+    },
+    "demo_reverse": {
+      "zones": [
+        {
+          "id": "target",
+          "label": "Цель",
+          "shape": "rectangle",
+          "center_m": [
+            -0.05,
+            0
+          ],
+          "size_m": [
+            0.2,
+            0.3
+          ],
+          "color": [
+            0.25,
+            0.72,
+            0.49,
+            1
+          ]
+        }
+      ]
+    },
+    "demo_turn": {
+      "zones": [
+        {
+          "id": "target",
+          "label": "Цель",
+          "shape": "rectangle",
+          "center_m": [
+            0,
+            0
+          ],
+          "size_m": [
+            0.16,
+            0.16
+          ],
+          "color": [
+            0.25,
+            0.72,
+            0.49,
+            1
+          ]
+        }
+      ]
+    },
+    "demo_curve": {
+      "zones": [
+        {
+          "id": "target",
+          "label": "Цель",
+          "shape": "rectangle",
+          "center_m": [
+            -0.02,
+            0
+          ],
+          "size_m": [
+            0.22,
+            0.22
+          ],
+          "color": [
+            0.25,
+            0.72,
+            0.49,
+            1
+          ]
+        }
+      ]
+    },
+    "demo_lines": {
+      "lines": [
+        {
+          "id": "first_mark",
+          "start_m": [
+            -0.28,
+            -0.32
+          ],
+          "end_m": [
+            -0.28,
+            0.32
+          ],
+          "width_m": 0.045,
+          "color": [
+            0.06,
+            0.08,
+            0.09,
+            1
+          ],
+          "sensed": true
+        },
+        {
+          "id": "second_mark",
+          "start_m": [
+            0.02,
+            -0.32
+          ],
+          "end_m": [
+            0.02,
+            0.32
+          ],
+          "width_m": 0.045,
+          "color": [
+            0.06,
+            0.08,
+            0.09,
+            1
+          ],
+          "sensed": true
+        }
+      ],
+      "zones": [
+        {
+          "id": "target",
+          "label": "Цель",
+          "shape": "rectangle",
+          "center_m": [
+            0.22,
+            0
+          ],
+          "size_m": [
+            0.38,
+            0.35
+          ],
+          "color": [
+            0.25,
+            0.72,
+            0.49,
+            1
+          ]
+        }
+      ]
+    }
+  }
+}
