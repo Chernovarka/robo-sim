@@ -119,3 +119,48 @@ main,.editor,.viewer{min-height:0;min-width:0}
 @media(min-width:951px) and (max-width:1100px){
   main{min-height:662px}
 }
+:root{--right:#61b9ed}
+:root.light{--right:#10739a}
+#mode{background:var(--panel);border:1px solid var(--edge)}
+#mode button{padding:6px 12px}
+#task{width:min(27vw,395px)}
+.editor.project{grid-template-rows:auto auto minmax(0,1fr) auto}
+#files,#tabs{display:flex;gap:4px;align-items:center}
+#files{min-width:0;background:var(--editor);border-bottom:1px solid var(--edge);padding:4px 8px}
+#tabs{flex:1;overflow-x:auto;scrollbar-width:thin}
+#files button,#chart{white-space:nowrap;font-size:12px;padding:5px 8px}
+#tabs button{border:0;background:none;color:var(--muted);font:13px monospace;border-radius:0}
+#tabs .active{color:var(--ink);box-shadow:inset 0 -2px var(--accent)}
+#filename{overflow:hidden;text-overflow:ellipsis;max-width:33%;white-space:nowrap}
+#filetitle{overflow-wrap:anywhere}
+#plots{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:8px}
+#plots output{font-size:12px;float:right;white-space:pre}
+#plots svg{display:block;width:100%;height:68px;margin-top:6px;background:var(--bg);border-radius:4px}
+#plots polyline{fill:none;stroke-width:1.75;vector-effect:non-scaling-stroke}
+#plots svg{cursor:crosshair}
+#plots>small{color:var(--accent);grid-column:1/-1;font-size:12px;margin-top:-10px}
+#plots span{color:var(--right)}
+#graphTime{color:var(--muted);font-variant-numeric:tabular-nums}
+@media(max-width:1100px){
+  #task{width:24vw}
+  #mode button{padding:5px 8px}
+}
+@media(max-width:950px){
+  #task{width:100%}
+  #mode{order:3;margin-left:auto}
+}
+@media(max-width:540px){
+  #files{flex-wrap:wrap}
+  #tabs{flex-basis:100%}
+  #plots{grid-template-columns:1fr}
+  .editor.project{height:590px}
+}
+
+@media(min-width:951px){
+  #task{flex:1;min-width:120px;max-width:410px}
+}
+@media(min-width:951px) and (max-width:1150px){
+  header{gap:7px}
+  header button{font-size:13px;padding:8px 10px}
+  strong{margin-right:0}
+}

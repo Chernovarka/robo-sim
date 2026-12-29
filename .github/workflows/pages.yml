@@ -30,8 +30,10 @@ jobs:
         run: |
           python web/build.py
           npm install --prefix "$RUNNER_TEMP/site" --ignore-scripts --no-audit --no-fund \
-            @mujoco/mujoco@3.16.0 pyodide@0.29.3 three@0.180.0 codemirror@5.65.16
+            @mujoco/mujoco@3.16.0 pyodide@0.29.3 three@0.180.0 codemirror@5.65.16 fflate@0.8.2
           deps="$RUNNER_TEMP/site/node_modules"
+          cp "$deps"/fflate/esm/browser.js dist/fflate.js
+          cp "$deps"/fflate/LICENSE dist/fflate-LICENSE.txt
           cp "$deps"/@mujoco/mujoco/mujoco.{js,wasm} dist/
           cp "$deps"/pyodide/{pyodide.mjs,pyodide.asm.js,pyodide.asm.wasm,pyodide-lock.json,python_stdlib.zip} dist/
           cp "$deps"/three/build/three.{core,module}.js dist/

@@ -1,5 +1,7 @@
 import {load, draw, toggleCamera} from './scene.js'
 
+import * as projects from './projects.js'
+
 const $ = id => document.getElementById(id)
 const store = localStorage
 function theme(light) {
@@ -28,6 +30,7 @@ const editor = CodeMirror.fromTextArea($('code'), {
   extraKeys:{Tab:cm => cm.replaceSelection('    '),'Ctrl-Enter':() => start(false)}
 })
 const tasks = await fetch('tasks.json').then(r => r.json())
+let pico = store.getItem('robosim-mode') === 'pico'
 let robot, task, key, author = false, seed = 42, speed = 1
 let worker, frames, grade, paused, elapsed, last
 const variant = () => task.variants[robot]
@@ -97,42 +100,80 @@ function selectTask(item) {
   const previous = robot || store.getItem('robosim-robot')
   selectRobot(task.variants[previous] ? previous : Object.keys(task.variants)[0])
 }
+$('basic').onclick = () => setMode(false)
+$('pico').onclick = () => setMode(true)
+function setMode(enabled) {
+  if (pico === enabled) return
+  pico = enabled
+  store.setItem('robosim-mode',pico ? 'pico' : 'basic')
+  author = false
+  selectRobot(robot)
+}
 function selectRobot(id) {
   robot = id
   buttons($('robots'),Object.keys(task.variants).map(id => [id,id.toUpperCase()]),robot,selectRobot)
   store.setItem('robosim-task',task.id)
   store.setItem('robosim-robot',robot)
   key = 'robosim/'+task.id+'/'+robot
-  $('author').hidden = !variant().code
+  $('pico').classList.toggle('active',pico)
+  $('basic').classList.toggle('active',!pico)
+  $('files').hidden = !pico
+  document.querySelector('.editor').classList.toggle('project',pico)
+  $('help').textContent = pico ? 'Распиновка' : 'Команды робота'
+  $('language').textContent = pico ? 'Pico · Python' : 'Python'
+  $('filename').textContent = 'main.py'
+  $('controller').hidden = !pico || !variant().controller
+  $('author').hidden = pico ? !variant().pico : !variant().code
   $('author').textContent = task.demo ? 'Пример' : 'Авторское решение'
-  showCode(author && !!variant().code)
+  showCode(author && !$('author').hidden)
   start(true)
 }
-function showCode(reference) {
+function showCode(reference, controller=false) {
   author = reference
   $('mine').classList.toggle('active',!author)
-  $('author').classList.toggle('active',author)
+  $('author').classList.toggle('active',author && !controller)
+  $('controller').classList.toggle('active',controller)
   $('copy').hidden = !author
+  if (pico) {
+    projects.openProject(editor,task,robot,author ? (controller ? variant().controller : variant().pico) : null)
+    return
+  }
   $('template').hidden = author || store.getItem(key) === null
   $('saved').textContent = author ? 'Только чтение' : ''
   editor.setOption('readOnly',author)
   editor.setValue(author ? variant().code : store.getItem(key) ?? variant().template)
   editor.clearHistory()
+  editor.refresh()
 }
 editor.on('change',(_,change) => {
   if (author || change.origin === 'setValue') return
+  if (pico) {
+    projects.edit(editor.getValue())
+    $('template').hidden = false
+    return
+  }
   store.setItem(key,editor.getValue())
   $('template').hidden = false
   $('saved').textContent = 'Сохранено'
 })
 $('template').onclick = () => {
   if (!confirm('Вернуть шаблон? Сохранённая программа для этого задания и робота будет заменена.')) return
+  if (pico) return projects.restoreMain()
   store.removeItem(key)
   showCode(false)
 }
 $('mine').onclick = () => showCode(false)
 $('author').onclick = () => showCode(true)
+$('controller').onclick = () => {
+  showCode(true,true)
+  graph = true
+  showGraphs()
+}
 $('copy').onclick = () => {
+  if (pico) {
+    if (projects.copyProject()) showCode(false)
+    return
+  }
   if (store.getItem(key) && !confirm('Заменить сохранённую программу этим примером?')) return
   store.setItem(key,variant().code)
   showCode(false)
@@ -151,6 +192,7 @@ function details(text) {
 $('info').onclick = () => details(task.description)
 $('close').onclick = () => $('details').close()
 $('help').onclick = () => {
+  if (pico) return details(projects.pinout(robot,variant().scoop))
   const [title,...summary] = variant().template.split('\n\n')[0].replace(/^# /gm,'').split('\n')
   details('# '+title+'\n\n'+summary.filter(line=>!line.startsWith('robot.read(')).join('\n')+'\n\nТренажёр вызывает step каждые 0,05 с. Команда действует до следующей. Для движения назад укажите отрицательную скорость в м/с. Положительная скорость поворота направляет робота влево.\n\n## Все датчики\n\n'+
     Object.keys(variant().sensors).map(k=>'robot.read("'+k+'") — '+(fields[k]?.[0] ?? k)).join('\n')+
@@ -181,26 +223,86 @@ const fields = {
   'lift.height':['Вилы, м',3], 'servo.angle':['Привод, рад',2]
 }
 let sensors
+let history = []
+let graph = false
+const plots = [...$('plots').querySelectorAll('div')]
+for (const plot of plots) {
+  plot.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 400 84" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 42 H400 M100 0V84 M200 0V84 M300 0V84" stroke="var(--edge)"/>
+    <line y1="0" y2="84" stroke="var(--muted)" visibility="hidden"/>
+    <polyline stroke="var(--accent)"/><polyline stroke="var(--right)"/>
+  </svg>`)
+  const svg = plot.querySelector('svg')
+  svg.onpointermove = event => {
+    const rect = svg.getBoundingClientRect()
+    const fraction = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))
+    readGraph(Math.round(fraction * (history.length - 1)))
+  }
+  svg.onpointerleave = () => readGraph(history.length - 1)
+}
+function showGraphs() {
+  $('chart').hidden = !pico
+  $('plots').hidden = !(pico && graph)
+  $('sensors').hidden = !$('plots').hidden
+  $('chart').textContent = graph ? 'Датчики' : 'Графики'
+  if (graph && pico) renderGraphs()
+}
+$('chart').onclick = () => {
+  graph = !graph
+  showGraphs()
+}
+function readGraph(index) {
+  const sample = history[index]
+  $('graphTime').textContent = sample ? sample.time.toFixed(2)+' с' : '0 с'
+  plots.forEach((plot,i)=>{
+    const line = plot.querySelector('line')
+    line.setAttribute('visibility',sample && index < history.length - 1 ? 'visible' : 'hidden')
+    const x = index * 400 / Math.max(1,history.length - 1)
+    line.setAttribute('x1',x)
+    line.setAttribute('x2',x)
+    plot.querySelector('output').textContent = sample ? 'Л '+fixed(sample.values[i][0],1)+'   П '+fixed(sample.values[i][1],1) : '—'
+  })
+}
+function renderGraphs() {
+  readGraph(history.length - 1)
+  plots.forEach((plot,i)=>{
+    const traces = plot.querySelectorAll('polyline')
+    traces.forEach((trace,j)=>{
+      const scale = i === 0 ? .4 : 3.3
+      trace.setAttribute('points',history.map((sample,k)=>Math.round(k*4000/Math.max(1,history.length-1))/10+','+(42-scale*sample.values[i][j]).toFixed(2)).join(' '))
+    })
+  })
+}
+function remember({pwm,readings}) {
+  if (!pwm || history.at(-1)?.time === readings.time_s) return
+  history.push({time:readings.time_s,values:[pwm.map(n=>n*100),[readings.left_wheel_rad_s,readings.right_wheel_rad_s]]})
+}
 function resetPanel() {
+  history = []
+  showGraphs()
   $('sensors').replaceChildren()
   $('leds').hidden = !variant().leds
   sensors = Object.entries(variant().sensors).map(([name,field]) => {
     const row = document.createElement('div')
     const output = document.createElement('span')
     const [label,precision] = fields[name] ?? [name,2]
-    row.title = 'robot.read("'+name+'")'
+    if (!pico) row.title = 'robot.read("'+name+'")'
     row.append(label,output)
     $('sensors').append(row)
     return {field,output,precision}
   })
   updatePanel({})
 }
+function fixed(value,precision) {
+  const number = value.toFixed(precision)
+  return Number(number) === 0 ? (0).toFixed(precision) : number
+}
 function updatePanel({display,leds,readings}) {
   $('display').textContent = display || '—'
   Array.from($('leds').children).forEach((lamp,i) => lamp.classList.toggle('on',!!leds?.[i]))
   for (const {field,output,precision} of sensors) {
     const value = readings?.[field]
-    output.textContent = value == null ? '—' : typeof value === 'boolean' ? (value?'Да':'Нет') : value.toFixed(precision)
+    output.textContent = value == null ? '—' : typeof value === 'boolean' ? (value?'Да':'Нет') : fixed(value,precision)
   }
 }
 function stop(status) {
@@ -222,7 +324,7 @@ function start(preview) {
   $('camera').disabled = true
   $('stop').disabled = false
   $('pause').textContent = 'Пауза'
-  $('result').textContent = preview ? 'Консоль' : author ? $('author').textContent : 'Программа'
+  $('result').textContent = preview ? 'Консоль' : author ? document.querySelector('.editor nav .active').textContent : 'Программа'
   $('log').textContent = preview ? task.description.split('\n\n')[1] : ''
   paused = false
   elapsed = 0
@@ -239,6 +341,7 @@ function start(preview) {
     if (data.log && $('log').textContent.length < 8000) $('log').textContent += data.log+'\n'
     if (data.positions) {
       if (data.time === 0) {
+        remember(data.panel)
         draw(data)
         updatePanel(data.panel)
         $('camera').disabled = false
@@ -249,7 +352,8 @@ function start(preview) {
     }
     if (data.grade) grade = data.grade
   }
-  current.postMessage({task,robot,code:preview ? variant().template : editor.getValue(),seed})
+  const project = pico && !preview ? projects.project() : null
+  current.postMessage({task,robot,project,code:preview ? variant().template : editor.getValue(),seed})
 }
 function tick(now) {
   requestAnimationFrame(tick)
@@ -259,8 +363,12 @@ function tick(now) {
   if (frames.length) {
     elapsed += dt*speed
     let next
-    while (frames.length && frames[0].time <= elapsed) next = frames.shift()
+    while (frames.length && frames[0].time <= elapsed) {
+      next = frames.shift()
+      remember(next.panel)
+    }
     if (next) {
+      if (pico && graph) renderGraphs()
       draw(next)
       updatePanel(next.panel)
       document.querySelector('time').textContent = next.time.toFixed(1)+' / '+variant().duration+' с'

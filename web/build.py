@@ -1,4 +1,5 @@
 import argparse
+import ast
 import json
 import re
 import shutil
@@ -16,6 +17,36 @@ def reference(path):
         return (root / "solutions" / (match[1] + ".py")).read_text().rstrip()
 
     return re.sub(r"^from solutions\.(\w+) import \w+$", expand, path.read_text(), flags=re.M)
+
+
+def pico_example(task, robot, name=None):
+    if "demo_order" not in task:
+        return None
+    folder = catalog.task_path(task).parents[2] / "pico"
+    name = name or task["id"]
+    program = folder / f"{name}_{robot}.py"
+    if not program.exists():
+        program = folder / f"{name}.py"
+    if not program.is_file():
+        return None
+    files = {}
+
+    def include_module(path, filename):
+        files[filename] = path.read_text(encoding="utf-8")
+        for node in ast.walk(ast.parse(files[filename], str(path))):
+            if isinstance(node, ast.Import):
+                names = [entry.name for entry in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                names = [node.module]
+            else:
+                continue
+            for module in names:
+                source = folder / f"{module}.py"
+                if source.name not in files and source.is_file():
+                    include_module(source, source.name)
+
+    include_module(program, "main.py")
+    return files
 
 
 def starter(template, robot, task):
@@ -67,7 +98,9 @@ for task in catalog.list("tasks"):
         if include:
             source = settings.get("reference_programs", {}).get(robot) or settings["example_program"]
             code = reference(root / source)
-        variants[robot] = dict(duration=settings["duration_s"], code=code,
+        variants[robot] = dict(duration=settings["duration_s"], code=code, pico=pico_example(task, robot),
+                               controller=pico_example(task, robot, task["id"] + "_control"),
+                               scoop=settings.get("equipment") == "scoop_tray",
                                template=starter(template, profile, settings), sensors=profile["sensors"],
                                leds="leds" in profile["actions"])
     tasks.append(dict(id=task["id"], name=task["name"], variants=variants,
@@ -82,5 +115,5 @@ with ZipFile(out / "runtime.zip", "w", ZIP_DEFLATED) as archive:
         for path in root.glob(pattern):
             archive.write(path, path.relative_to(root))
     archive.write(root / "web/bridge.py", "mujoco.py")
-for name in ("index.html", "app.js", "scene.js", "worker.js", "style.css"):
+for name in ("index.html", "app.js", "projects.js", "scene.js", "worker.js", "style.css"):
     shutil.copy(root / "web" / name, out)

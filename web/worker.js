@@ -1,7 +1,7 @@
 import {loadPyodide} from './pyodide.mjs'
 import init from './mujoco.js'
 
-async function run({task, robot, code, seed}) {
+async function run({task, robot, code, seed, project}) {
   const [mj, py, zip] = await Promise.all([
     init(), loadPyodide(),
     fetch('./runtime.zip').then(r => r.arrayBuffer())
@@ -61,8 +61,15 @@ async function run({task, robot, code, seed}) {
   let lines = 0
   py.setStdout({batched: line => { if (lines++ < 300) postMessage({log: line}) }})
   py.unpackArchive(zip, 'zip')
-  py.FS.writeFile('main.py', code)
-  py.globals.set('args', ['train', '--engine','mujoco','--drive-model','rigid','--program','main.py',
+  if (project) {
+    for (const [file,source] of Object.entries(project)) {
+      if (!/^(?:[a-zA-Z_]\w*\/)*[a-zA-Z_]\w*\.py$/.test(file)) throw Error('Недопустимый путь '+file)
+      const path = 'project/'+file
+      py.FS.mkdirTree(path.slice(0,path.lastIndexOf('/')))
+      py.FS.writeFile(path,source)
+    }
+  } else py.FS.writeFile('main.py', code)
+  py.globals.set('args', ['train', '--engine','mujoco','--drive-model','rigid','--program',...(project ? ['project/main.py','--pico'] : ['main.py']),
     '--task',task.id,'--duration',String(task.variants[robot].duration),'--seed',String(seed),
     '--robot-config','catalog/robots/'+robot+'.json','--scene-config',task.path+'/../../arena.json',
     '--task-config',task.path+'/task.json','--output','result.json'])
@@ -79,12 +86,32 @@ record = train.make_record
 def capture(*args):
     sample = record(*args)
     physics.update(json.dumps(dict(display=sample["display"], leds=sample["command"]["leds"],
-                                   readings=sample["observation"])))
+                                   pwm=sample["command"].get("pwm"), readings=sample["observation"])))
     return sample
 train.make_record = capture
-train.main()
-report = json.load(open('result.json'))
-json.dumps(dict(grade=report["grade"]))
+
+def execute():
+    try:
+        train.main()
+    except Exception as error:
+        import traceback
+        from pathlib import Path
+        root = Path('project').resolve() if '--pico' in sys.argv else Path.cwd()
+        lines = []
+        for frame in traceback.extract_tb(error.__traceback__):
+            path = Path(frame.filename).resolve()
+            if path == root / 'main.py' or ('--pico' in sys.argv and path.is_relative_to(root)):
+                lines.append(f'{path.relative_to(root)}, строка {frame.lineno} · {frame.name}')
+                if frame.line:
+                    lines.append('    ' + frame.line)
+        if not lines and not isinstance(error, SyntaxError):
+            raise
+        lines.append(''.join(traceback.format_exception_only(error)).strip())
+        return dict(error=chr(10).join(lines).replace(str(root) + '/', ''))
+    report = json.load(open('result.json'))
+    return dict(grade=report["grade"])
+
+json.dumps(execute())
 `)
   postMessage(JSON.parse(result))
 }

@@ -123,7 +123,9 @@ def save_result(engine, records, world, status, output):
         "task": world.task,
         "status": status,
         "duration_s": records[-1]["time_s"] if records else 0,
-        "control_interval_s": CONTROL_INTERVAL,
+        "control_interval_s": DT if getattr(world, "pico", False) else CONTROL_INTERVAL,
+        "record_interval_s": CONTROL_INTERVAL,
+        "mode": "pico" if getattr(world, "pico", False) else "robosim",
         "robot_source": world.robot_profile["urdf"] if hasattr(world, "robot_profile") else str(URDF.relative_to(ROOT)),
         "drive_model": getattr(world, "drive_model", "rigid"),
         "cargo_state": world.summary(),
@@ -214,7 +216,25 @@ def led_color(enabled):
     return (1, .68, .04, 1) if enabled else (.09, .12, .14, 1)
 
 
-def run_pybullet(gui, duration, output, program, world, camera_mode="overview", playback=None):
+def simulate(engine, gui, duration, output, program, world, camera_mode, playback):
+    from contextlib import closing
+    from robo_sim.pico import Board
+
+    board = program if isinstance(program, Board) else None
+    with closing(engine(gui, duration, output, board, world, camera_mode, playback)) as simulation:
+        if board:
+            board.run(simulation, DT)
+            return
+        observation = next(simulation, None)
+        while observation is not None:
+            command = limited(program.step(observation))
+            try:
+                observation = simulation.send(command)
+            except StopIteration:
+                break
+
+
+def run_pybullet(gui, duration, output, board, world, camera_mode, playback):
     import pybullet as p
     from legacy_scene import make_world
     from robo_sim.simulators.pybullet_urdf import load_robot
@@ -254,6 +274,9 @@ def run_pybullet(gui, duration, output, program, world, camera_mode="overview", 
         p.changeDynamics(robot, -1, lateralFriction=0.8)
         for name in ("left_wheel_joint", "right_wheel_joint"):
             p.changeDynamics(robot, names[name], lateralFriction=1.8)
+            if board:
+                p.setJointMotorControl2(robot, names[name], p.VELOCITY_CONTROL, force=0)
+                p.changeDynamics(robot, names[name], jointDamping=board.drag)
         for index in range(p.getNumJoints(robot)):
             if p.getJointInfo(robot, index)[12].decode() in ("front_support", "rear_support") or "support" in p.getJointInfo(robot, index)[12].decode():
                 p.changeDynamics(robot, index, lateralFriction=0.02)
@@ -334,8 +357,8 @@ def run_pybullet(gui, duration, output, program, world, camera_mode="overview", 
                     p.resetDebugVisualizerCamera(.46, math.degrees(start_yaw) + 45, -34 if scoop else -23, camera_target)
                 else:
                     p.resetDebugVisualizerCamera(1.45, 55, -43, [position[0],position[1],.08])
-            if index % control_steps == 0:
-                if boundaries:
+            if board or index % control_steps == 0:
+                if boundaries and index % control_steps == 0:
                     for contact in p.getContactPoints():
                         boundary = boundaries.get(contact[1]) or boundaries.get(contact[2])
                         if boundary:
@@ -350,18 +373,25 @@ def run_pybullet(gui, duration, output, program, world, camera_mode="overview", 
                                       left_angle, right_angle, left_speed, right_speed,
                                       lift_height, mounts, world,
                                       servo_rad=mechanism_value if mechanism_joint == "servo_joint" else 0.0)
-                command = limited(program.step(observation))
+                if board:
+                    board.encoders(left_angle, right_angle)
+                command = yield observation
                 for lamp, enabled in zip(leds, command.leds):
                     p.changeVisualShape(lamp, -1, rgbaColor=led_color(enabled))
                 cargo_up_z = ({name: p.getMatrixFromQuaternion(pose[1])[8]
                                for name, pose in cargo_poses.items()} if world.dynamic_cargo else None)
-                records.append(make_record(time_s, observation, command, position, yaw, world, cargo_up_z))
+                if index % control_steps == 0:
+                    records.append(make_record(time_s, observation, command, position, yaw, world, cargo_up_z))
             if index == round(duration / DT):
                 break
             for joint, speed in (("left_wheel_joint", command.left_wheel_rad_s),
                                  ("right_wheel_joint", command.right_wheel_rad_s)):
-                p.setJointMotorControl2(robot, names[joint], p.VELOCITY_CONTROL,
-                                        targetVelocity=speed, force=float(getattr(world, "robot_profile", {}).get("wheel_motor_max_force", 2.5)))
+                if board:
+                    p.setJointMotorControl2(robot, names[joint], p.TORQUE_CONTROL,
+                                            force=board.torque[joint])
+                else:
+                    p.setJointMotorControl2(robot, names[joint], p.VELOCITY_CONTROL,
+                                            targetVelocity=speed, force=float(getattr(world, "robot_profile", {}).get("wheel_motor_max_force", 2.5)))
             if mechanism_joint == "lift_joint":
                 p.setJointMotorControl2(robot, names[mechanism_joint], p.POSITION_CONTROL,
                                         targetPosition=command.lift_m, force=40.0, maxVelocity=0.14)
@@ -405,7 +435,7 @@ def add_mujoco_cargo(xml, world):
             geom.set("priority", "1")
 
 
-def run_mujoco(gui, duration, output, program, world, camera_mode="overview", playback=None):
+def run_mujoco(gui, duration, output, board, world, camera_mode, playback):
     import mujoco
     from xml.etree import ElementTree as ET
     from robo_sim.simulators.urdf_to_mjcf import make_world, mesh_assets_from_urdf
@@ -438,6 +468,13 @@ def run_mujoco(gui, duration, output, program, world, camera_mode="overview", pl
             ET.SubElement(base, "site", name=name, type="sphere", size=".006",
                           pos=" ".join(map(str, offset)), rgba=" ".join(map(str, led_color(False))))
             leds.append(name)
+    if board:
+        for motor in scene.findall("./actuator/velocity"):
+            if motor.get("joint") in board.torque:
+                joint = scene.find(f".//joint[@name='{motor.get('joint')}']")
+                joint.set("damping", str(board.drag))
+                motor.tag = "motor"
+                del motor.attrib["kv"]
     model = mujoco.MjModel.from_xml_string(ET.tostring(scene, encoding="unicode"),
                                             assets=mesh_assets_from_urdf(robot_urdf))
     model.vis.global_.fovy = 60
@@ -546,8 +583,8 @@ def run_mujoco(gui, duration, output, program, world, camera_mode="overview", pl
                         viewer.cam.azimuth = 145
                         viewer.cam.distance = 1.45
                         viewer.cam.elevation = -43
-            if index % control_steps == 0:
-                if boundaries:
+            if board or index % control_steps == 0:
+                if boundaries and index % control_steps == 0:
                     for contact in data.contact:
                         boundary = boundaries.get(contact.geom[0]) or boundaries.get(contact.geom[1])
                         if boundary:
@@ -561,14 +598,19 @@ def run_mujoco(gui, duration, output, program, world, camera_mode="overview", pl
                                       data.qvel[qvel["left_wheel_joint"]], data.qvel[qvel["right_wheel_joint"]],
                                       lift_height, mounts, world,
                                       servo_rad=mechanism_value if mechanism_joint == "servo_joint" else 0.0)
-                command = limited(program.step(observation))
+                if board:
+                    board.encoders(data.qpos[qpos["left_wheel_joint"]], data.qpos[qpos["right_wheel_joint"]])
+                command = yield observation
                 cargo_up_z = ({name: float(data.xmat[body_id, 8])
                                for name, body_id in cargo_body_ids.items()} if world.dynamic_cargo else None)
-                records.append(make_record(time_s, observation, command, position, yaw, world, cargo_up_z))
+                if index % control_steps == 0:
+                    records.append(make_record(time_s, observation, command, position, yaw, world, cargo_up_z))
             if index == round(duration / DT):
                 break
-            data.ctrl[actuators["left_wheel_motor"]] = command.left_wheel_rad_s
-            data.ctrl[actuators["right_wheel_motor"]] = command.right_wheel_rad_s
+            data.ctrl[actuators["left_wheel_motor"]] = (board.torque["left_wheel_joint"] if board
+                                                         else command.left_wheel_rad_s)
+            data.ctrl[actuators["right_wheel_motor"]] = (board.torque["right_wheel_joint"] if board
+                                                         else command.right_wheel_rad_s)
             target = command.lift_m if mechanism_joint == "lift_joint" else command.servo_rad
             mechanism_target += max(-rate * DT, min(rate * DT, target - mechanism_target))
             data.ctrl[actuators[mechanism_motor]] = mechanism_target
@@ -617,6 +659,7 @@ def main():
     parser.add_argument("--duration", type=float, default=DEFAULT_DURATION)
     parser.add_argument("--speed", type=float)
     parser.add_argument("--program", type=Path)
+    parser.add_argument("--pico", action="store_true")
     parser.add_argument("--cargo-file", type=Path)
     parser.add_argument("--seed", type=int)
     parser.add_argument("--output", type=Path)
@@ -625,7 +668,13 @@ def main():
         parser.error("--speed requires --gui and a finite positive speed")
     playback = Playback(args.speed) if args.speed is not None else None
     robot_profile = json.loads(args.robot_config.read_text(encoding="utf-8")) if args.robot_config else None
-    program = load_program(args.program, args.task, robot_profile)
+    if args.pico:
+        if not (args.program and robot_profile and args.task_config and args.drive_model == "rigid"):
+            parser.error("Pico requires a program and a rigid catalog task")
+        from robo_sim.pico import Board
+        program = Board(args.program, robot_profile)
+    else:
+        program = load_program(args.program, args.task, robot_profile)
     if args.scene_config or args.task_config:
         if not args.scene_config or not args.task_config or args.cargo_file:
             parser.error("Scene and task manifests must be provided together, without --cargo-file")
@@ -675,6 +724,7 @@ def main():
         if args.engine == "planar":
             parser.error("The planar engine requires a catalog task and robot")
         args.drive_model = "rigid"
+    world.pico = args.pico
     world.drive_model = "planar" if args.engine == "planar" else args.drive_model
     if args.drive_model == "planar" or args.engine == "planar":
         from planar_runner import run_planar
@@ -692,11 +742,11 @@ def main():
         run_planar(args.engine, args.gui, args.duration, output, program, world, args.camera,
                    save_result, make_record, ROOT, playback)
     elif args.engine == "pybullet":
-        run_pybullet(args.gui, args.duration, output, program, world, args.camera, playback)
+        simulate(run_pybullet, args.gui, args.duration, output, program, world, args.camera, playback)
     elif args.gui and sys.platform.startswith("linux"):
         exit_code = 0
         try:
-            run_mujoco(args.gui, args.duration, output, program, world, args.camera, playback)
+            simulate(run_mujoco, args.gui, args.duration, output, program, world, args.camera, playback)
         except BaseException:
             traceback.print_exc()
             exit_code = 1
@@ -704,7 +754,7 @@ def main():
         sys.stderr.flush()
         os._exit(exit_code)
     else:
-        run_mujoco(args.gui, args.duration, output, program, world, args.camera, playback)
+        simulate(run_mujoco, args.gui, args.duration, output, program, world, args.camera, playback)
 
 
 if __name__ == "__main__":

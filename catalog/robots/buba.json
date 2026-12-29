@@ -65,5 +65,12 @@
     0.009,
     0.121,
     0.136
-  ]
+  ],
+  "pico_motor": {
+    "stall_nm": 0.115,
+    "free_rad_s": 11.0,
+    "drag_nm_s": 0.0005,
+    "dead_zone": 0.06,
+    "right_gain": 0.99
+  }
 }

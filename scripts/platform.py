@@ -38,6 +38,7 @@ def main():
     run.add_argument("--drive-model", choices=("planar", "rigid"))
     programs = run.add_mutually_exclusive_group()
     programs.add_argument("--program", type=Path)
+    programs.add_argument("--pico", type=Path, help="Путь к main.py или папке проекта для виртуальной Pico")
     programs.add_argument("--template", action="store_true", help="Запустить template.py из папки задания")
     run.add_argument("--gui", action="store_true")
     run.add_argument("--duration", type=float)
@@ -107,6 +108,9 @@ def main():
                 selected_program = args.program or task.get("reference_programs", {}).get(robot["id"]) or task.get("example_program")
                 if args.template or (args.program is None and "demo_order" not in task and not (ROOT / "solutions").is_dir()):
                     selected_program = catalog.task_path(task).with_name("template.py")
+                if args.pico:
+                    command.append("--pico")
+                    selected_program = args.pico / "main.py" if args.pico.is_dir() else args.pico
                 if selected_program:
                     program_path = Path(selected_program)
                     if not program_path.is_absolute():
